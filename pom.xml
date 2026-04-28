@@ -10,7 +10,6 @@
     <packaging>pom</packaging>
     <modules>
         <module>notificationservice</module>
-        <module>notificationservice/notification-impl</module>
     </modules>
 
     <parent>
