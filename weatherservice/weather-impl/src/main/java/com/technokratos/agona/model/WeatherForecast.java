@@ -4,7 +4,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.redis.core.RedisHash;
 import org.springframework.data.redis.core.index.Indexed;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 
@@ -14,7 +14,7 @@ public class WeatherForecast {
     private String id;
     @Indexed
     private String city;
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
 
     private List<DailySummary> days;
 
@@ -34,19 +34,19 @@ public class WeatherForecast {
         this.days = days;
     }
 
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
     public String getId() {
         return id;
     }
 
     public void setId(String id) {
         this.id = id;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

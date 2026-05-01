@@ -12,6 +12,7 @@ import com.technokratos.agona.model.WeatherForecast;
 import com.technokratos.agona.repository.CityWeatherRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -51,6 +52,7 @@ public class WeatherService {
             if  (weatherForecastResponse != null) {
                 WeatherForecast weatherForecast = weatherForecastMapper.toWeatherForecast(weatherForecastResponse);
                 weatherForecast.setId(UUID.randomUUID().toString());
+                weatherForecast.setUpdatedAt(Instant.now());
                 cityWeatherRepository.save(weatherForecast);
             }
         }
@@ -62,7 +64,9 @@ public class WeatherService {
         for (String city : cities) {
             WeatherForecastResponse weatherForecastResponse = weatherClient.getWeather(city).orElse(null);
             if (weatherForecastResponse != null) {
-                cityWeatherRepository.save(weatherForecastMapper.toWeatherForecast(weatherForecastResponse));
+                WeatherForecast weatherForecast = weatherForecastMapper.toWeatherForecast(weatherForecastResponse);
+                weatherForecast.setUpdatedAt(Instant.now());
+                cityWeatherRepository.save(weatherForecast);
             }
         }
     }

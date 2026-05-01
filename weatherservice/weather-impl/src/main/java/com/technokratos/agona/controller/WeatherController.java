@@ -16,7 +16,7 @@ public class WeatherController {
         this.weatherService = weatherService;
     }
 
-    @GetMapping("/airport")
+    @GetMapping
     public ResponseEntity<WeatherResponse> airport(@ModelAttribute WeatherRequest weatherRequest) {
         return ResponseEntity.ok(weatherService.getWeather(weatherRequest));
     }
