@@ -22,7 +22,7 @@ public class WebSecurityConfig {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class)
-                .authorizeHttpRequests(auth -> auth
+                .authorizeHttpRequests(weather -> weather
                         .requestMatchers("/weather/**").permitAll()
                 )
                 .formLogin(form -> form.disable())
