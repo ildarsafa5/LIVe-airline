@@ -2,10 +2,7 @@ package com.technokratos.agona.consumer;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.technokratos.agona.dtos.request.BookingCreatedMessageRequest;
-import com.technokratos.agona.dtos.request.FlightCancelledMessageRequest;
-import com.technokratos.agona.dtos.request.FlightReminderMessageRequest;
-import com.technokratos.agona.dtos.request.FlightUpdatedMessageRequest;
+import com.technokratos.agona.dtos.events.*;
 import com.technokratos.agona.service.NotificationService;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.support.Acknowledgment;
@@ -22,31 +19,38 @@ public class NotificationConsumer {
         this.objectMapper = objectMapper;
     }
 
-    @KafkaListener(topics = "flight-cancelled",groupId = "notification-service-group")
+    @KafkaListener(topics = "flight-cancelled",groupId = "${spring.kafka.consumer.group-id}")
     public void consumeFlightCancelling(String message, Acknowledgment ack) throws JsonProcessingException {
-        FlightCancelledMessageRequest flightCancelledMessageRequest = objectMapper.readValue(message, FlightCancelledMessageRequest.class);
-        notificationService.sendFlightCancelled(flightCancelledMessageRequest);
+        FlightCancelledEvent flightCancelledEvent = objectMapper.readValue(message, FlightCancelledEvent.class);
+        notificationService.sendFlightCancelled(flightCancelledEvent);
         ack.acknowledge();
     }
 
-    @KafkaListener(topics = "flight-updated",groupId = "notification-service-group")
+    @KafkaListener(topics = "flight-updated",groupId = "${spring.kafka.consumer.group-id}")
     public void consumeFlightUpdated(String message, Acknowledgment ack) throws JsonProcessingException {
-        FlightUpdatedMessageRequest flightUpdatedMessageRequest = objectMapper.readValue(message,FlightUpdatedMessageRequest.class);
-        notificationService.sendFlightUpdated(flightUpdatedMessageRequest);
+        FlightRescheduledEvent flightRescheduledEvent = objectMapper.readValue(message,FlightRescheduledEvent.class);
+        notificationService.sendFlightUpdated(flightRescheduledEvent);
         ack.acknowledge();
     }
 
-    @KafkaListener(topics = "booking-created",groupId = "notification-service-group")
+    @KafkaListener(topics = "booking-cancelled",groupId = "${spring.kafka.consumer.group-id}")
+    public void consumeBookingCancelled(String message, Acknowledgment ack) throws JsonProcessingException {
+        BookingCancelledEvent bookingConfirmedEvent = objectMapper.readValue(message,BookingCancelledEvent.class);
+        notificationService.sendBookingCancelled(bookingConfirmedEvent);
+        ack.acknowledge();
+    }
+
+    @KafkaListener(topics = "booking-created",groupId = "${spring.kafka.consumer.group-id}")
     public void consumeBookingCreated(String message, Acknowledgment ack) throws JsonProcessingException {
-        BookingCreatedMessageRequest bookingCreatedMessageRequest = objectMapper.readValue(message,BookingCreatedMessageRequest.class);
-        notificationService.sendBookingCreated(bookingCreatedMessageRequest);
+        BookingConfirmedEvent bookingConfirmedEvent = objectMapper.readValue(message,BookingConfirmedEvent.class);
+        notificationService.sendBookingConfirmed(bookingConfirmedEvent);
         ack.acknowledge();
     }
 
-    @KafkaListener(topics = "flight-reminder", groupId = "notification-service-group")
+    @KafkaListener(topics = "flight-reminder", groupId = "${spring.kafka.consumer.group-id}")
     public void consumeFlightReminder(String message, Acknowledgment ack) throws JsonProcessingException {
-        FlightReminderMessageRequest flightReminderMessageRequest = objectMapper.readValue(message,FlightReminderMessageRequest.class);
-        notificationService.sendFlightReminder(flightReminderMessageRequest);
+        FlightReminderEvent flightReminderEvent = objectMapper.readValue(message,FlightReminderEvent.class);
+        notificationService.sendFlightReminder(flightReminderEvent);
         ack.acknowledge();
     }
 }
