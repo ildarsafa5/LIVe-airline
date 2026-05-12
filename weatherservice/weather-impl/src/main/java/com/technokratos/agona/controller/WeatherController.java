@@ -1,5 +1,6 @@
 package com.technokratos.agona.controller;
 
+import com.technokratos.agona.api.WeatherApi;
 import com.technokratos.agona.dtos.request.WeatherRequest;
 import com.technokratos.agona.dtos.response.WeatherResponse;
 import com.technokratos.agona.service.WeatherService;
@@ -7,8 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/weather")
-public class WeatherController {
+public class WeatherController implements WeatherApi {
 
     private final WeatherService weatherService;
 
@@ -16,8 +16,7 @@ public class WeatherController {
         this.weatherService = weatherService;
     }
 
-    @GetMapping
-    public ResponseEntity<WeatherResponse> getWeather(@RequestBody WeatherRequest weatherRequest) {
+    public ResponseEntity<WeatherResponse> getWeather(WeatherRequest weatherRequest) {
         return ResponseEntity.ok(weatherService.getWeather(weatherRequest));
     }
 }
