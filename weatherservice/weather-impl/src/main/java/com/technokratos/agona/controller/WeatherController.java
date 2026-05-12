@@ -17,7 +17,7 @@ public class WeatherController {
     }
 
     @GetMapping
-    public ResponseEntity<WeatherResponse> getWeather(@ModelAttribute WeatherRequest weatherRequest) {
+    public ResponseEntity<WeatherResponse> getWeather(@RequestBody WeatherRequest weatherRequest) {
         return ResponseEntity.ok(weatherService.getWeather(weatherRequest));
     }
 }
