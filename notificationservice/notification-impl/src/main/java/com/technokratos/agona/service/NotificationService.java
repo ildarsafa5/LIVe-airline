@@ -8,20 +8,25 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
+
 @Service
 public class NotificationService {
 
     private final JavaMailSender mailSender;
     private final EmailTemplateService templateService;
     private final String fromEmail;
+    private final InboxEventService inboxEventService;
 
     public NotificationService(@Value("${spring.mail.username}") String fromEmail,
                                JavaMailSender mailSender,
-                               EmailTemplateService templateService) {
+                               EmailTemplateService templateService,
+                               InboxEventService inboxEventService) {
         this.fromEmail = fromEmail;
         this.mailSender = mailSender;
         this.templateService = templateService;
+        this.inboxEventService = inboxEventService;
     }
+
 
     private void sendHtmlEmail(String to, String subject, String htmlContent) {
         try {
@@ -38,27 +43,42 @@ public class NotificationService {
     }
 
     public void sendFlightCancelled(FlightCancelledEvent event) {
-        String html = templateService.buildFlightCancelled(event);
-        sendHtmlEmail(event.getEmail(), "Рейс отменён", html);
+        if (inboxEventService.findByMessageId(event.getMessageId())==null) {
+            String html = templateService.buildFlightCancelled(event);
+            sendHtmlEmail(event.getEmail(), "Рейс отменён", html);
+            inboxEventService.save(event.getMessageId());
+        }
     }
 
     public void sendFlightUpdated(FlightRescheduledEvent event) {
-        String html = templateService.buildFlightUpdated(event);
-        sendHtmlEmail(event.getEmail(), "Время вылета и прилёта изменены", html);
+        if (inboxEventService.findByMessageId(event.getMessageId())==null) {
+            String html = templateService.buildFlightUpdated(event);
+            sendHtmlEmail(event.getEmail(), "Время вылета и прилёта изменены", html);
+            inboxEventService.save(event.getMessageId());
+        }
     }
 
     public void sendBookingConfirmed(BookingConfirmedEvent event) {
-        String html = templateService.buildBookingConfirmed(event);
-        sendHtmlEmail(event.getEmail(), "Бронь создана", html);
+        if (inboxEventService.findByMessageId(event.getMessageId())==null) {
+            String html = templateService.buildBookingConfirmed(event);
+            sendHtmlEmail(event.getEmail(), "Бронь создана", html);
+            inboxEventService.save(event.getMessageId());
+        }
     }
 
     public void sendBookingCancelled(BookingCancelledEvent event) {
-        String html = templateService.buildBookingCancelled(event);
-        sendHtmlEmail(event.getEmail(), "Бронь отменена", html);
+        if (inboxEventService.findByMessageId(event.getMessageId())==null) {
+            String html = templateService.buildBookingCancelled(event);
+            sendHtmlEmail(event.getEmail(), "Бронь отменена", html);
+            inboxEventService.save(event.getMessageId());
+        }
     }
 
     public void sendFlightReminder(FlightReminderEvent event) {
-        String html = templateService.buildFlightReminder(event);
-        sendHtmlEmail(event.getEmail(), "Напоминание о вылете", html);
+        if (inboxEventService.findByMessageId(event.getMessageId())==null) {
+            String html = templateService.buildFlightReminder(event);
+            sendHtmlEmail(event.getEmail(), "Напоминание о вылете", html);
+            inboxEventService.save(event.getMessageId());
+        }
     }
 }

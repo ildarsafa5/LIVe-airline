@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_inbox_events_table
+      author: ildarsafa5
+      changes:
+        - createTable:
+            tableName: inbox_events
+            columns:
+              - column:
+                  name: event_id
+                  type: UUID
+                  defaultValueComputed: "gen_random_uuid()"
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: message_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMPTZ
+                  constraints:
+                    nullable: false

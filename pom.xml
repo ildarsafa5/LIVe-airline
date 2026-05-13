@@ -10,6 +10,7 @@
     <packaging>pom</packaging>
     <modules>
         <module>notificationservice</module>
+        <module>notificationservice/notification-db</module>
     </modules>
 
     <parent>
@@ -23,7 +24,7 @@
         <dependency>
             <groupId>com.technokratos.agona</groupId>
             <artifactId>live-airline-common-library</artifactId>
-            <version>1.1.34</version>
+            <version>1.2.3</version>
         </dependency>
     </dependencies>
 
