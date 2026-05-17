@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-fk-clients-passports
+      author: ildarsafa5
+      changes:
+        - addForeignKeyConstraint:
+            constraintName: clients_passports_fk
+            baseTableName: clients
+            baseColumnNames: passport_id
+            referencedTableName: passports
+            referencedColumnNames: passport_id
+            onDelete: CASCADE
+            onUpdate: CASCADE
+  - changeSet:
+      id: add-fk-clients-travel-passports
+      author: ildarsafa5
+      changes:
+        - addForeignKeyConstraint:
+            constraintName: clients_travel_passports_fk
+            baseTableName: clients
+            baseColumnNames: t_passport_id
+            referencedTableName: travel_passports
+            referencedColumnNames: t_passport_id
+            onDelete: CASCADE
+            onUpdate: CASCADE

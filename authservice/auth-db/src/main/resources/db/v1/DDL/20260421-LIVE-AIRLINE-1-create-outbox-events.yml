@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_outbox_events_table
+      author: ildarsafa5
+      changes:
+        - createTable:
+            tableName: outbox_events
+            columns:
+              - column:
+                  name: event_id
+                  type: UUID
+                  defaultValueComputed: "gen_random_uuid()"
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: event_type
+                  type: VARCHAR(17)
+                  constraints:
+                    nullable: false
+                    checkConstraint: event_type ~ 'CABBIE_REGISTERED|CLIENT_REGISTERED'
+              - column:
+                  name: sent
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: payload
+                  type: JSONB
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMPTZ
+                  constraints:
+                    nullable: false
