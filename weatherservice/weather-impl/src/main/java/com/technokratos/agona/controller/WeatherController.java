@@ -7,6 +7,8 @@ import com.technokratos.agona.service.WeatherService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+
 @RestController
 public class WeatherController implements WeatherApi {
 
@@ -16,7 +18,7 @@ public class WeatherController implements WeatherApi {
         this.weatherService = weatherService;
     }
 
-    public ResponseEntity<WeatherResponse> getWeather(WeatherRequest weatherRequest) {
-        return ResponseEntity.ok(weatherService.getWeather(weatherRequest));
+    public ResponseEntity<WeatherResponse> getWeather(String city, LocalDate date) {
+        return ResponseEntity.ok(weatherService.getWeather(city,date));
     }
 }

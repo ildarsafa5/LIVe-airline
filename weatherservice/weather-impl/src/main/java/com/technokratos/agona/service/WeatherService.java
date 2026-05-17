@@ -13,6 +13,7 @@ import com.technokratos.agona.repository.CityWeatherRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -32,11 +33,11 @@ public class WeatherService {
         this.dailySummaryMapper = dailySummaryMapper;
     }
 
-    public WeatherResponse getWeather(WeatherRequest weatherRequest) {
-        WeatherForecast weatherForecast = cityWeatherRepository.findByCity(weatherRequest.getCity()).orElse(null);
+    public WeatherResponse getWeather(String city, LocalDate date) {
+        WeatherForecast weatherForecast = cityWeatherRepository.findByCity(city).orElse(null);
         if  (weatherForecast != null) {
             for (DailySummary d: weatherForecast.getDays()) {
-                if (d.getDate().equals(weatherRequest.getDate())) {
+                if (d.getDate().equals(date)) {
                     WeatherResponse weatherResponse = dailySummaryMapper.toWeatherResponse(d);
                     weatherResponse.setUpdatedAt(weatherForecast.getUpdatedAt());
                     return dailySummaryMapper.toWeatherResponse(d);
