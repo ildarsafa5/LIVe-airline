@@ -15,6 +15,7 @@
 
     <modules>
         <module>notification-impl</module>
+        <module>notification-db</module>
     </modules>
 
     <properties>
