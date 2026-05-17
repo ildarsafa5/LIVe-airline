@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: DDL/20260421-LIVE-AIRLINE-1-create-accounts.yml
+      relativeToChangelogFile: true
+  - include:
+      file: DDL/20260421-LIVE-AIRLINE-1-create-outbox-events.yml
+      relativeToChangelogFile: true
+
+
