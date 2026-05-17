@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - include:
+      file: db/v1/DDL/20260401-LIVEAIRLINE-create-aircraft.yaml
+  - include:
+      file: db/v1/DDL/20260410-LIVEAIRLINE-create-aircraft-seat.yaml
+  - include:
+      file: db/v1/DDL/20260410-LIVEAIRLINE-create-airport.yaml
+  - include:
+      file: db/v1/DDL/20260410-LIVEAIRLINE-create-flight.yaml
+  - include:
+      file: db/v1/DDL/20260410-LIVEAIRLINE-create-flight-seat.yaml
+  - include:
+      file: db/v1/DDL/20260410-LIVEAIRLINE-create-booking.yaml
+  - include:
+      file: db/v1/DDL/20260410-LIVEAIRLINE-create-ticket.yaml
+  - include:
+      file: db/v1/DDL/20260412-LIVEAIRLINE-add-timezone-to-airport.yaml
+  - include:
+      file: db/v1/DDL/20260417-LIVEAIRLINE-replace-total-seats-in-aircraft.yaml
+  - include:
+      file: db/v1/DDL/20260428-LIVEAIRLINE-replace-booking-index.yaml
+  - include:
+      file: db/v1/DDL/20260428-LIVEAIRLINE-create-outbox.yaml
+  - include:
+      file: db/v1/DDL/20260428-LIVEAIRLINE-add-airport-city-en.yaml

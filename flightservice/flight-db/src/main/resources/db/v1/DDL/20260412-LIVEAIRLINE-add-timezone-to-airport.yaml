@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 02-add-timezone-to-airport
+      author: vanishboo
+      changes:
+        - addColumn:
+            tableName: airport
+            columns:
+              - column:
+                  name: timezone
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+                  defaultValue: "UTC"
