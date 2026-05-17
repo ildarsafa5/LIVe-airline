@@ -1,0 +1,5 @@
+databaseChangeLog:
+  - include:
+      file: db/v1/DDL/20260502-LIVEAIRLINE-create-payment.yaml
+  - include:
+      file: db/v1/DDL/20260502-LIVEAIRLINE-create-outbox.yaml
