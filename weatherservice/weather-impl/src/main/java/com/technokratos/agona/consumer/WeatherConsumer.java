@@ -2,6 +2,7 @@ package com.technokratos.agona.consumer;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.technokratos.agona.dtos.events.AirportCreatedEvent;
 import com.technokratos.agona.dtos.request.AirportCreatedMessageRequest;
 import com.technokratos.agona.service.WeatherService;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -21,7 +22,7 @@ public class WeatherConsumer {
 
     @KafkaListener(topics = "airport-created",groupId = "weather-service-group")
     public void consume(String message, Acknowledgment ack) throws JsonProcessingException {
-        AirportCreatedMessageRequest request = objectMapper.readValue(message,AirportCreatedMessageRequest.class);
+        AirportCreatedEvent request = objectMapper.readValue(message,AirportCreatedEvent.class);
         weatherService.saveWeather(request);
         ack.acknowledge();
     }

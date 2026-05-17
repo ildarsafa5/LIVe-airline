@@ -1,8 +1,7 @@
 package com.technokratos.agona.service;
 
 import com.technokratos.agona.client.WeatherClient;
-import com.technokratos.agona.dtos.request.AirportCreatedMessageRequest;
-import com.technokratos.agona.dtos.request.WeatherRequest;
+import com.technokratos.agona.dtos.events.AirportCreatedEvent;
 import com.technokratos.agona.dtos.response.WeatherForecastResponse;
 import com.technokratos.agona.dtos.response.WeatherResponse;
 import com.technokratos.agona.mapper.DailySummaryMapper;
@@ -48,7 +47,7 @@ public class WeatherService {
     }
 
 
-    public void saveWeather(AirportCreatedMessageRequest airportCreatedMessageRequest) {
+    public void saveWeather(AirportCreatedEvent airportCreatedMessageRequest) {
         String city = airportCreatedMessageRequest.getCity();
         if (cityWeatherRepository.findByCity(city).isEmpty()) {
             WeatherForecastResponse weatherForecastResponse = weatherClient.getWeather(city).orElse(null);
