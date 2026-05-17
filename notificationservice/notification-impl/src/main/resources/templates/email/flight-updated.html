@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Изменение времени рейса</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #F4F6FA; padding: 40px 20px; }
+        .mail-container { max-width: 580px; margin: 0 auto; background: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 24px rgba(0,0,0,0.04); }
+        .mail-header { padding: 28px 32px 20px 32px; border-bottom: 1px solid #EAEDF2; }
+        .header-row { display: flex; justify-content: space-between; align-items: center; }
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-placeholder { width: 40px; height: 40px; background: #1B4F2E; border-radius: 8px; }
+        .logo-text { font-size: 18px; font-weight: 500; color: #1A2C3E; }
+        .badge-updated { font-size: 12px; font-weight: 500; color: #1B4F2E; background: #E8F3E8; padding: 4px 14px; border-radius: 40px; }
+        .mail-content { padding: 28px 32px 32px 32px; }
+        .title { font-size: 26px; font-weight: 500; color: #1A2C3E; margin-bottom: 8px; }
+        .subtitle { font-size: 14px; color: #5F6C80; margin-bottom: 28px; border-left: 3px solid #1B4F2E; padding-left: 14px; }
+        .flight-card { background: #F8F9FC; border-radius: 20px; padding: 24px; margin-bottom: 28px; border: 1px solid #EAEDF2; }
+        .flight-number { font-size: 20px; font-weight: 600; color: #1A2C3E; margin-bottom: 20px; }
+        .time-row { display: flex; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #EAEDF2; }
+        .time-label { font-size: 12px; color: #8A99B0; text-transform: uppercase; letter-spacing: 0.5px; }
+        .old-time { font-size: 16px; font-weight: 500; color: #A03D3D; text-decoration: line-through; }
+        .new-time { font-size: 16px; font-weight: 600; color: #1B4F2E; }
+        .action-button { display: inline-block; background: #1B4F2E; color: white; text-decoration: none; padding: 12px 28px; border-radius: 40px; font-weight: 500; font-size: 14px; margin-top: 8px; }
+        .footer { background: #F8F9FC; padding: 20px 32px; border-top: 1px solid #EAEDF2; font-size: 11px; color: #8A99B0; text-align: center; }
+        .green-link { color: #1B4F2E; text-decoration: none; font-weight: 500; }
+    </style>
+</head>
+<body>
+<div class="mail-container">
+    <div class="mail-header">
+        <div class="header-row">
+            <div class="logo-area">
+                <div class="logo-text">LIVe Airline</div>
+            </div>
+            <div class="badge-updated">изменён</div>
+        </div>
+    </div>
+
+    <div class="mail-content">
+        <div class="title">Изменение расписания</div>
+        <div class="subtitle">Уважаемый пассажир, время рейса <span th:text="${flightNumber}">LV 4307</span> изменено.</div>
+
+        <div class="flight-card">
+            <div class="flight-number" th:text="${flightNumber}">LV 4307</div>
+            <div class="time-row">
+                <div class="time-label">Вылет</div>
+                <div><span class="old-time" th:text="${oldDepartureTime}">15.05.2026 10:25</span> → <span class="new-time" th:text="${newDepartureTime}">15.05.2026 14:30</span></div>
+            </div>
+            <div class="time-row">
+                <div class="time-label">Прилёт</div>
+                <div><span class="old-time" th:text="${oldArrivalTime}">15.05.2026 12:40</span> → <span class="new-time" th:text="${newArrivalTime}">15.05.2026 17:00</span></div>
+            </div>
+        </div>
+
+        <p style="margin-bottom: 24px; font-size: 14px; color: #2F4058;">
+            Приносим извинения за доставленные неудобства.
+        </p>
+
+        <div style="text-align: center;">
+            <a th:href="${bookingUrl}" class="action-button">Перейти к бронированию</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <span th:text="'Бронирование ' + ${bookingIdShort}"></span> · <a href="#" class="green-link">live-airline.ru</a> · поддержка 24/7
+    </div>
+</div>
+</body>
+</html>

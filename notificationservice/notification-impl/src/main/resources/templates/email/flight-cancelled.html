@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Отмена рейса</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #F4F6FA;
+            padding: 40px 20px;
+        }
+        .mail-container {
+            max-width: 580px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.04);
+        }
+        .mail-header {
+            padding: 28px 32px 20px 32px;
+            border-bottom: 1px solid #EAEDF2;
+        }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-svg svg {
+            width: 40px;
+            height: auto;
+            display: block;
+        }
+        .logo-text {
+            font-size: 18px;
+            font-weight: 500;
+            color: #1A2C3E;
+            letter-spacing: -0.2px;
+        }
+        .badge-cancelled {
+            font-size: 12px;
+            font-weight: 500;
+            color: #A03D3D;
+            background: #FEF2F2;
+            padding: 4px 14px;
+            border-radius: 40px;
+        }
+        .mail-content {
+            padding: 28px 32px 32px 32px;
+        }
+        .title {
+            font-size: 26px;
+            font-weight: 500;
+            color: #1A2C3E;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: #5F6C80;
+            margin-bottom: 28px;
+            border-left: 3px solid #1B4F2E;
+            padding-left: 14px;
+        }
+        .flight-card {
+            background: #F8F9FC;
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 28px;
+            border: 1px solid #EAEDF2;
+        }
+        .flight-number {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1A2C3E;
+            margin-bottom: 20px;
+        }
+        .route-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .airport-block {
+            text-align: center;
+        }
+        .airport-code {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1B4F2E;
+        }
+        .airport-city {
+            font-size: 12px;
+            font-weight: 500;
+            color: #5F6C80;
+            margin-top: 6px;
+            text-transform: uppercase;
+        }
+        .airport-time {
+            font-size: 15px;
+            font-weight: 500;
+            color: #1A2C3E;
+            margin-top: 6px;
+        }
+        .action-button {
+            display: inline-block;
+            background: #1B4F2E;
+            color: white;
+            text-decoration: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 14px;
+            margin: 8px 0;
+            transition: background 0.2s ease;
+        }
+        .footer {
+            background: #F8F9FC;
+            padding: 20px 32px;
+            border-top: 1px solid #EAEDF2;
+            font-size: 11px;
+            color: #8A99B0;
+            text-align: center;
+        }
+        .green-link {
+            color: #1B4F2E;
+            text-decoration: none;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<div class="mail-container">
+    <div class="mail-header">
+        <div class="header-row">
+            <div class="logo-area">
+                <div class="logo-text">LIVe Airline</div>
+            </div>
+            <div class="badge-cancelled">отменён</div>
+        </div>
+    </div>
+
+    <div class="mail-content">
+        <div class="title">Изменение в расписании</div>
+        <div class="subtitle">Уважаемый пассажир, рейс <span th:text="${flightNumber}">LV 4307</span> отменён.</div>
+
+        <div class="flight-card">
+            <div class="flight-number" th:text="${flightNumber}">LV 4307</div>
+            <div class="route-row">
+                <div class="airport-block">
+                    <div class="airport-code" th:text="${departureCode}">SVO</div>
+                    <div class="airport-city" th:text="${departureCity}">Москва</div>
+                    <div class="airport-time" th:text="${departureTime}">10:25</div>
+                </div>
+                <div class="airport-block">
+                    <svg width="32" height="16" viewBox="0 0 32 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2 8H30M22 1L30 8L22 15" stroke="#A1ABBC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="airport-block">
+                    <div class="airport-code" th:text="${arrivalCode}">AER</div>
+                    <div class="airport-city" th:text="${arrivalCity}">Сочи</div>
+                    <div class="airport-time" th:text="${arrivalTime}">12:40</div>
+                </div>
+            </div>
+        </div>
+
+        <p style="margin-bottom: 24px; font-size: 14px; color: #2F4058;">
+            Мы подберём для вас новый рейс или оформим полный возврат средств.
+        </p>
+
+        <div style="text-align: center;">
+            <a th:href="${bookingUrl}" class="action-button">Перейти к бронированию</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <span th:text="'Бронирование ' + ${bookingIdShort}"></span> ·
+        <a href="https://live-airline.ru" class="green-link">live-airline.ru</a> ·
+        поддержка 24/7
+    </div>
+</div>
+</body>
+</html>
