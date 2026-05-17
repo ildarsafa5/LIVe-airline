@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: 01-airport
+      author: vanishboo
+      changes:
+        - createTable:
+            tableName: airport
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(3)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: city
+                  type: varchar(100)
+                  constraints:
+                    nullable: false

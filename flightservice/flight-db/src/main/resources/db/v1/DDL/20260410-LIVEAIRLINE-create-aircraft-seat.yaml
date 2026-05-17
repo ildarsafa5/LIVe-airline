@@ -1,0 +1,52 @@
+databaseChangeLog:
+  - changeSet:
+      id: 01-aircraft-seat
+      author: vanishboo
+      changes:
+        - createTable:
+            tableName: aircraft_seat
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: aircraft_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: seat_number
+                  type: varchar(4)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: seat_class
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+                    checkConstraint: "seat_class IN ('ECONOMY', 'BUSINESS')"
+              - column:
+                  name: extra_price
+                  type: decimal(10,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+                    checkConstraint: extra_price >= 0
+
+        - addForeignKeyConstraint:
+            baseTableName: aircraft_seat
+            baseColumnNames: aircraft_id
+            referencedTableName: aircraft
+            referencedColumnNames: id
+            constraintName: fk_aircraft_seat_aircraft
+            onDelete: cascade
+
+        - addUniqueConstraint:
+            tableName: aircraft_seat
+            columnNames: aircraft_id, seat_number
+            constraintName: uq_aircraft_seat
+

@@ -1,0 +1,53 @@
+spring:
+  liquibase:
+    change-log: classpath:db/databasechangelog-master.yaml
+  datasource:
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    url: ${DB_URL}
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: flight-service
+    listener:
+      ack-mode: manual
+  cache:
+    type: redis
+
+kafka:
+  topics:
+    airport-created: airport-created
+    booking-created: booking-created
+    booking-cancelled: booking-cancelled
+    booking-confirmed: booking-confirmed
+    flight-cancelled: flight-cancelled
+    flight-rescheduled: flight-rescheduled
+    payment-succeeded: payment-succeeded
+    flight-reminder: flight-reminder
+    boarding-pass-generation: boarding-pass-generation
+    payment-refund: payment-refund
+  outbox:
+    publish-delay: PT3S
+    cleanup-cron: "0 0 3 * * *"
+
+jwt:
+  secret: ${JWT_SECRET}
+minio:
+  url: ${MINIO_URL}
+  access-key: ${MINIO_ACCESS_KEY}
+  secret-key: ${MINIO_SECRET_KEY}
+  bucket: ${MINIO_BUCKET}
+
+booking:
+  pending-ttl: PT15M  # время через которое бронь истечет (человек не успел)
+  expiration:
+    delay: PT1M # шедулер который чистит просроченные брони
+  reminder-cron: "0 0 6 * * *"
+
+# TODO поменять урл
+user-service:
+  url: http://localhost:8081

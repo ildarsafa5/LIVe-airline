@@ -1,0 +1,80 @@
+databaseChangeLog:
+  - changeSet:
+      id: 01-flight-seat
+      author: vanishboo
+      changes:
+        - createTable:
+            tableName: flight_seat
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: flight_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: aircraft_seat_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(10)
+                  defaultValue: FREE
+                  constraints:
+                    nullable: false
+                    checkConstraint: "status IN ('FREE', 'HELD', 'BOOKED')"
+              - column:
+                  name: price
+                  type: decimal(10,2)
+                  constraints:
+                    nullable: false
+                    checkConstraint: price >= 0
+              - column:
+                  name: held_until
+                  type: timestamptz
+
+        - addForeignKeyConstraint:
+            baseTableName: flight_seat
+            baseColumnNames: flight_id
+            referencedTableName: flight
+            referencedColumnNames: id
+            constraintName: fk_flight_seat_flight
+            onDelete: cascade
+
+        - addForeignKeyConstraint:
+            baseTableName: flight_seat
+            baseColumnNames: aircraft_seat_id
+            referencedTableName: aircraft_seat
+            referencedColumnNames: id
+            constraintName: fk_flight_seat_aircraft_seat
+            onDelete: cascade
+
+        - addUniqueConstraint:
+            tableName: flight_seat
+            columnNames: flight_id, aircraft_seat_id
+            constraintName: uq_flight_seat_aircraft_seat
+
+        - createIndex:
+            tableName: flight_seat
+            indexName: idx_flight_seat_status_held
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: held_until
+
+        - createIndex:
+            tableName: flight_seat
+            indexName: idx_flight_seat_flight_status
+            columns:
+              - column:
+                  name: flight_id
+              - column:
+                  name: status
