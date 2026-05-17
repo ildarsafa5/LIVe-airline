@@ -31,8 +31,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws IOException {
-        String header = request.getHeader("Authorization");
         try {
+            String header = request.getHeader("Authorization");
             String jwtToken = HttpUtil.getToken(header);
             Claims claims = JwtUtil.validateToken(jwtToken,jwtSecret);
             if (checkIssuer(claims,request)) {

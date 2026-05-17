@@ -1,6 +1,7 @@
 package com.technokratos.agona.security.util;
 
-import com.technokratos.agona.dtos.response.AccountResponse;
+
+import com.technokratos.agona.security.userdetails.AccountUserDetails;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.UUID;
@@ -8,10 +9,10 @@ import java.util.UUID;
 public class SecurityUtil {
 
     public static UUID getCurrentUserId() {
-        return ((AccountResponse) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getAccountId();
+        return UUID.fromString(((AccountUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUsername());
     }
 
     public static String getCurrentUserEmail() {
-        return ((AccountResponse) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getEmail();
+        return ((AccountUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getEmail();
     }
 }

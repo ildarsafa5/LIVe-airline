@@ -1,15 +1,20 @@
 package com.technokratos.agona.security.config;
 
 import com.technokratos.agona.security.filter.JwtAuthenticationFilter;
+import com.technokratos.agona.security.userdetails.JwtUserDetailsService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationProvider;
 
 @Configuration
 @EnableWebSecurity
@@ -17,6 +22,11 @@ public class WebSecurityConfig {
 
     @Value("${jwt.secret}")
     private String jwtSecret;
+    private final JwtUserDetailsService jwtUserDetailsService;
+
+    public WebSecurityConfig(JwtUserDetailsService jwtUserDetailsService) {
+        this.jwtUserDetailsService = jwtUserDetailsService;
+    }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -40,7 +50,21 @@ public class WebSecurityConfig {
     }
 
     @Bean
+    public AuthenticationManager authenticationManager() {
+        ProviderManager providerManager = new ProviderManager(jwtAuthenticationProvider());
+        return providerManager;
+    }
+
+    @Bean
+    public AuthenticationProvider jwtAuthenticationProvider() {
+        PreAuthenticatedAuthenticationProvider preAuthenticatedAuthenticationProvider = new PreAuthenticatedAuthenticationProvider();
+        preAuthenticatedAuthenticationProvider.setPreAuthenticatedUserDetailsService(jwtUserDetailsService);
+        preAuthenticatedAuthenticationProvider.setThrowExceptionWhenTokenRejected(false);
+        return preAuthenticatedAuthenticationProvider;
+    }
+
+    @Bean
     public JwtAuthenticationFilter jwtAuthenticationFilter() {
-        return new JwtAuthenticationFilter(jwtSecret);
+        return new JwtAuthenticationFilter(jwtSecret,authenticationManager());
     }
 }
