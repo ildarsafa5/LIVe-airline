@@ -29,7 +29,7 @@ public class UserServiceClient {
 
         try {
             ResponseEntity<ClientResponse> response = restTemplate.exchange(
-                    "%s/%s".formatted(userServiceUrl, accountId),
+                    "%s/api/client/%s".formatted(userServiceUrl, accountId),
                     HttpMethod.GET,
                     entity,
                     ClientResponse.class
