@@ -23,7 +23,7 @@ public class EmailTemplateService {
     private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
     private String getBookingUrl(UUID bookingId) {
-        return bookingUrlBase + "/" + bookingId;
+        return String.format("%s/%s",bookingUrlBase,bookingId);
     }
 
     private String shortId(UUID id) {
