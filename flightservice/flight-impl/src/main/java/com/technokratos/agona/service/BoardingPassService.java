@@ -119,6 +119,7 @@ public class BoardingPassService {
     private BookingConfirmedEvent buildBookingConfirmEvent(UUID bookingId, String pdfUrl, Booking booking, Flight flight) {
         BookingConfirmedEvent event = BookingConfirmedEvent.builder()
                 .messageId(UUID.randomUUID())
+                .email(booking.getUserEmail())
                 .bookingId(bookingId)
                 .boardingPassPdfUrl(pdfUrl)
                 .confirmedAt(Instant.now())

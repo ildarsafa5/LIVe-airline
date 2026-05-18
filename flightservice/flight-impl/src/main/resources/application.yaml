@@ -44,11 +44,10 @@ minio:
   bucket: ${MINIO_BUCKET}
 
 booking:
-  pending-ttl: PT15M  # время через которое бронь истечет (человек не успел)
+  pending-ttl: PT15M
   expiration:
-    delay: PT1M # шедулер который чистит просроченные брони
+    delay: PT1M
   reminder-cron: "0 0 6 * * *"
 
-# TODO поменять урл
 user-service:
-  url: http://localhost:8081
+  url: ${USER_SERVICE_URL}
