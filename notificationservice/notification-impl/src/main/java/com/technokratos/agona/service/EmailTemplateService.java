@@ -20,13 +20,27 @@ public class EmailTemplateService {
         this.bookingUrlBase = bookingUrlBase;
     }
 
+    private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+
     private String getBookingUrl(UUID bookingId) {
         return bookingUrlBase + "/" + bookingId;
     }
 
+    private String shortId(UUID id) {
+        return id == null ? "" : id.toString().substring(0, 8);
+    }
+
     public String buildFlightCancelled(FlightCancelledEvent event) {
         Context context = new Context();
-        context.setVariable("flightNumber", event.getFlight().getFlightNumber());
+        FlightInfo f = event.getFlight();
+        context.setVariable("flightNumber", f.getFlightNumber());
+        context.setVariable("departureCode", f.getDepartureAirportCode());
+        context.setVariable("departureCity", f.getDepartureCity());
+        context.setVariable("departureTime", f.getDepartureTime() != null ? f.getDepartureTime().format(DT) : "");
+        context.setVariable("arrivalCode", f.getArrivalAirportCode());
+        context.setVariable("arrivalCity", f.getArrivalCity());
+        context.setVariable("arrivalTime", f.getArrivalTime() != null ? f.getArrivalTime().format(DT) : "");
+        context.setVariable("bookingIdShort", shortId(event.getBookingId()));
         context.setVariable("bookingUrl", getBookingUrl(event.getBookingId()));
         return templateEngine.process("email/flight-cancelled", context);
     }
@@ -42,6 +56,7 @@ public class EmailTemplateService {
                 .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")));
         context.setVariable("newArrivalTime", event.getNewArrivalTime()
                 .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")));
+        context.setVariable("bookingIdShort", shortId(event.getBookingId()));
         context.setVariable("bookingUrl", getBookingUrl(event.getBookingId()));
         return templateEngine.process("email/flight-updated", context);
     }
@@ -58,6 +73,7 @@ public class EmailTemplateService {
         context.setVariable("passengers", event.getPassengers());
         context.setVariable("totalPrice", event.getTotalPrice());
         context.setVariable("boardingPassUrl", event.getBoardingPassPdfUrl());
+        context.setVariable("bookingIdShort", shortId(event.getBookingId()));
         context.setVariable("bookingUrl", getBookingUrl(event.getBookingId()));
         return templateEngine.process("email/booking-confirmed", context);
     }
@@ -65,6 +81,9 @@ public class EmailTemplateService {
     public String buildBookingCancelled(BookingCancelledEvent event) {
         Context context = new Context();
         context.setVariable("flightNumber", event.getFlight().getFlightNumber());
+        context.setVariable("departureCity", event.getFlight().getDepartureCity());
+        context.setVariable("arrivalCity", event.getFlight().getArrivalCity());
+        context.setVariable("bookingIdShort", shortId(event.getBookingId()));
         context.setVariable("bookingUrl", getBookingUrl(event.getBookingId()));
         return templateEngine.process("email/booking-cancelled", context);
     }
@@ -79,6 +98,7 @@ public class EmailTemplateService {
                 .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")));
         context.setVariable("arrivalCity", event.getFlight().getArrivalCity());
         context.setVariable("passengers", event.getPassengers());
+        context.setVariable("bookingIdShort", shortId(event.getBookingId()));
         context.setVariable("bookingUrl", getBookingUrl(event.getBookingId()));
         return templateEngine.process("email/flight-reminder", context);
     }

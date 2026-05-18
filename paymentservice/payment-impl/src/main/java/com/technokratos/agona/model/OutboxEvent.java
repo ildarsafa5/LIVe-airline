@@ -41,6 +41,7 @@ public class OutboxEvent {
     private Instant publishedAt;
 
     @Column(nullable = false)
+    @Builder.Default
     private Integer attemptCount = 0;
 
     @Column(columnDefinition = "text")

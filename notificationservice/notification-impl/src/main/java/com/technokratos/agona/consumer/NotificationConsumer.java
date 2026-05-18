@@ -40,7 +40,7 @@ public class NotificationConsumer {
         ack.acknowledge();
     }
 
-    @KafkaListener(topics = "booking-created",groupId = "${spring.kafka.consumer.group-id}")
+    @KafkaListener(topics = "booking-confirmed",groupId = "${spring.kafka.consumer.group-id}")
     public void consumeBookingCreated(String message, Acknowledgment ack) throws JsonProcessingException {
         BookingConfirmedEvent bookingConfirmedEvent = objectMapper.readValue(message,BookingConfirmedEvent.class);
         notificationService.sendBookingConfirmed(bookingConfirmedEvent);

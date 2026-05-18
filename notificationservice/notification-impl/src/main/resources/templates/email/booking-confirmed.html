@@ -68,13 +68,13 @@
 
         <div class="passenger-list">
             <div th:each="p : ${passengers}" class="passenger-row">
-                <span class="passenger-name" th:text="${p.lastName} + ' ' + ${p.firstName} + (${p.middleName} != null ? ' ' + ${p.middleName} : '')">Иванов Иван Иванович</span>
+                <span class="passenger-name" th:text="${p.lastName + ' ' + p.firstName + (p.middleName != null ? ' ' + p.middleName : '')}">Иванов Иван Иванович</span>
                 <span class="seat-badge" th:text="${p.seatNumber}">12A</span>
             </div>
         </div>
 
         <div class="price-total">
-            Итого: <span th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA') + ' ₽'}">16 200 ₽</span>
+            Итого: <span th:text="${#numbers.formatDecimal(totalPrice, 1, 'WHITESPACE', 0, 'POINT')} + ' ₽'">16 200 ₽</span>
         </div>
 
         <div style="text-align: center; margin-top: 20px;">
