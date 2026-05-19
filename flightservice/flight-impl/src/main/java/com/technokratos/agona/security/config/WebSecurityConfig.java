@@ -2,6 +2,7 @@ package com.technokratos.agona.security.config;
 
 import com.technokratos.agona.security.filter.JwtAuthenticationFilter;
 import com.technokratos.agona.security.userdetails.JwtUserDetailsService;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -36,10 +37,12 @@ public class WebSecurityConfig {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/flights/search").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/flights/{id}/seats").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/airports").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/airports/{id}").permitAll()
+                        .requestMatchers("/error").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/flights/search",
+                                "/api/flights/{id}/seats",
+                                "/api/airports",
+                                "/api/airports/{id}"
+                                ).permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                         .anyRequest().authenticated()
                 )
