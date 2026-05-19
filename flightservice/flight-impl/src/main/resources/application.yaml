@@ -51,3 +51,6 @@ booking:
 
 user-service:
   url: ${GATEWAY_URL}
+
+logger:
+  level: debug

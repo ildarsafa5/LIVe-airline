@@ -16,6 +16,7 @@
         <module>weatherservice</module>
         <module>paymentservice</module>
         <module>gateway</module>
+        <module>logger</module>
     </modules>
 
     <parent>
