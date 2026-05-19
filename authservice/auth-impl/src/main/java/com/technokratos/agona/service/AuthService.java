@@ -1,6 +1,7 @@
 package com.technokratos.agona.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.technokratos.agona.annotation.NoLogging;
 import com.technokratos.agona.dtos.request.*;
 import com.technokratos.agona.dtos.response.TokenCoupleResponse;
 import com.technokratos.agona.enums.Role;
@@ -27,6 +28,7 @@ import java.util.UUID;
 
 
 @Service
+@NoLogging
 public class AuthService {
 
     private final JwtService jwtService;

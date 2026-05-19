@@ -1,6 +1,7 @@
 package com.technokratos.agona.security.service;
 
 
+import com.technokratos.agona.annotation.NoLogging;
 import com.technokratos.agona.dtos.request.RefreshTokenRequest;
 import com.technokratos.agona.dtos.response.TokenCoupleResponse;
 import com.technokratos.agona.enums.Role;
@@ -22,6 +23,7 @@ import java.util.UUID;
 
 
 @Service
+@NoLogging
 public class JwtService {
 
     private final SecretKey secretKey;
