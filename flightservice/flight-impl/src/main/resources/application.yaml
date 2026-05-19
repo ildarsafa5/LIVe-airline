@@ -50,4 +50,4 @@ booking:
   reminder-cron: "0 0 6 * * *"
 
 user-service:
-  url: ${USER_SERVICE_URL}
+  url: ${GATEWAY_URL}

@@ -8,7 +8,7 @@ import java.time.Instant;
 import java.util.List;
 
 
-@RedisHash(value = "weather-forecast")
+@RedisHash(value = "weather-service:weather-forecast")
 public class WeatherForecast {
     @Id
     private String id;

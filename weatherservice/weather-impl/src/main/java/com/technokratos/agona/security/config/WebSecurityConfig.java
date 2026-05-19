@@ -37,7 +37,7 @@ public class WebSecurityConfig {
                 )
                 .addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(weather -> weather
-                        .requestMatchers("/weather").hasRole("CLIENT")
+                        .requestMatchers("/api/weather").hasRole("CLIENT")
                 )
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable());

@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Tag(name = "Clients")
-@RequestMapping("/client")
+@RequestMapping("/api/client")
 public interface ClientApi {
 
     @GetMapping

@@ -23,10 +23,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final SecretKey jwtSecret;
     private final AuthenticationManager authenticationManager;
+    private final List<String> publicPaths = List.of("/auth/login",
+            "/auth/register/client",
+            "/auth/refresh");
 
     public JwtAuthenticationFilter(String jwtSecret,AuthenticationManager authenticationManager) {
         this.jwtSecret = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
         this.authenticationManager = authenticationManager;
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return publicPaths.contains(request.getServletPath());
     }
 
     @Override
