@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Accounts")
-@RequestMapping("/account")
+@RequestMapping("/api/account")
 public interface AccountApi {
 
     @GetMapping

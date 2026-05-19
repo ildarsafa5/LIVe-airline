@@ -15,6 +15,7 @@
         <module>flightservice</module>
         <module>weatherservice</module>
         <module>paymentservice</module>
+        <module>gateway</module>
     </modules>
 
     <parent>

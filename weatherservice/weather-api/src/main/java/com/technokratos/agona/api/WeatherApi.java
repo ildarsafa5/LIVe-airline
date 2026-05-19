@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDate;
 
-@RequestMapping("/weather")
+@RequestMapping("/api/weather")
 public interface WeatherApi {
 
     @GetMapping

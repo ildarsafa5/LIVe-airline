@@ -5,7 +5,7 @@ import org.springframework.data.redis.core.RedisHash;
 import java.time.Instant;
 import java.util.UUID;
 
-@RedisHash(value = "refresh-token",timeToLive = 604800)
+@RedisHash(value = "auth-service:refresh-token",timeToLive = 604800)
 public class RefreshToken {
 
     @Id

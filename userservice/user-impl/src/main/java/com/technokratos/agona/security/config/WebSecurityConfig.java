@@ -39,8 +39,8 @@ public class WebSecurityConfig {
                 )
                 .addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(client -> client
-                        .requestMatchers(HttpMethod.GET,"/client/{accountId}").authenticated()
-                        .requestMatchers("/client/**").hasRole("CLIENT")
+                        .requestMatchers(HttpMethod.GET,"/api/client/{accountId}").authenticated()
+                        .requestMatchers("/api/client/**").hasRole("CLIENT")
                         .anyRequest().permitAll()
                 )
                 .formLogin(form -> form.disable())
