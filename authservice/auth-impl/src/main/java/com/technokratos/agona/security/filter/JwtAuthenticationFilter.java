@@ -7,12 +7,9 @@ import com.technokratos.agona.util.HttpUtil;
 import com.technokratos.agona.util.JwtUtil;
 import io.jsonwebtoken.security.Keys;
 import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -28,7 +25,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final AuthenticationManager authenticationManager;
     private final List<String> publicPaths = List.of("/auth/login",
             "/auth/register/client",
-            "/auth/refresh");
+            "/auth/refresh","/swagger-ui", "/v3/api-docs", "/swagger-ui.html","/error");
 
     public JwtAuthenticationFilter(String jwtSecret,AuthenticationManager authenticationManager) {
         this.jwtSecret = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
@@ -37,7 +34,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return publicPaths.contains(request.getServletPath());
+        return publicPaths.stream().anyMatch(request.getServletPath()::startsWith);
     }
 
     @Override

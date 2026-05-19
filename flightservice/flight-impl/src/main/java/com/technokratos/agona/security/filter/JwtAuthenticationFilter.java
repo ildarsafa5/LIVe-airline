@@ -8,24 +8,17 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
 import org.springframework.web.filter.OncePerRequestFilter;
-
 import javax.crypto.SecretKey;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final SecretKey jwtSecret;
     private final AuthenticationManager authenticationManager;
-    private final List<String> publicPaths = List.of("/auth/login",
-            "/auth/register/client",
-            "/auth/refresh");
 
     public JwtAuthenticationFilter(String jwtSecret,AuthenticationManager authenticationManager) {
         this.jwtSecret = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
@@ -34,7 +27,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return publicPaths.contains(request.getServletPath());
+        String path = request.getServletPath();
+        String method = request.getMethod();
+
+        return request.getServletPath().startsWith("/error") || ("GET".equals(method) && (
+                "/api/flights/search".equals(path) ||
+                        path.matches("/api/flights/[^/]+/seats") ||
+                        path.equals("/api/airports") ||
+                        path.matches("/api/airports/[^/]+")
+        ) || path.startsWith("/swagger-ui") ||
+                path.startsWith("/v3/api-docs") ||
+                path.equals("/swagger-ui.html"));
     }
 
     @Override

@@ -16,16 +16,23 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import javax.crypto.SecretKey;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final SecretKey jwtSecret;
     private final AuthenticationManager authenticationManager;
+    private final List<String> publicPaths = List.of("/swagger-ui", "/v3/api-docs", "/swagger-ui.html","/error");
 
     public JwtAuthenticationFilter(String jwtSecret,AuthenticationManager authenticationManager) {
         this.jwtSecret = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
         this.authenticationManager = authenticationManager;
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return publicPaths.stream().anyMatch(request.getServletPath()::startsWith);
     }
 
     @Override
