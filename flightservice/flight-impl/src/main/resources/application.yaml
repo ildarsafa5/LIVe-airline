@@ -54,3 +54,5 @@ user-service:
 
 logger:
   level: debug
+  file: true
+  filePath: ./logs/flight.log
