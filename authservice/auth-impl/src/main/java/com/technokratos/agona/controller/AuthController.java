@@ -1,6 +1,7 @@
 package com.technokratos.agona.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.technokratos.agona.annotation.NoLogging;
 import com.technokratos.agona.api.AuthApi;
 import com.technokratos.agona.dtos.request.*;
 import com.technokratos.agona.dtos.response.TokenCoupleResponse;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
+@NoLogging
 public class AuthController implements AuthApi {
 
     private final AuthService authService;
