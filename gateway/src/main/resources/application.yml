@@ -51,35 +51,55 @@ spring:
               predicates:
                 - Path=/auth/**,/api/account/**
               filters:
-                - RequestRateLimiter=10,20,#{@ipKeyResolver}
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 10
+                    redis-rate-limiter.burstCapacity: 20
 
             - id: user-service
               uri: ${USER_SERVICE_URL:http://localhost:8082}
               predicates:
                 - Path=/api/client/**
               filters:
-                - RequestRateLimiter=10,20,#{@ipKeyResolver}
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 10
+                    redis-rate-limiter.burstCapacity: 20
 
             - id: flight-service
               uri: ${FLIGHT_SERVICE_URL:http://localhost:8083}
               predicates:
                 - Path=/api/aircrafts/**,/api/airports/**,/api/bookings/**,/api/flights/**,/api/tickets/**,/api/users/**
               filters:
-                - RequestRateLimiter=10,20,#{@ipKeyResolver}
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 10
+                    redis-rate-limiter.burstCapacity: 20
 
             - id: payment-service
               uri: ${PAYMENT_SERVICE_URL:http://localhost:8085}
               predicates:
                 - Path=/api/payments/**
               filters:
-                - RequestRateLimiter=5,10,#{@ipKeyResolver}
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 10
+                    redis-rate-limiter.burstCapacity: 20
 
             - id: weather-service
               uri: ${WEATHER_SERVICE_URL:http://localhost:8086}
               predicates:
                 - Path=/api/weather/**
               filters:
-                - RequestRateLimiter=5,10,#{@ipKeyResolver}
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 10
+                    redis-rate-limiter.burstCapacity: 20
 
 springdoc:
   swagger-ui:

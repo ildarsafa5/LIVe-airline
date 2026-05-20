@@ -38,7 +38,7 @@ public class OutboxEventService {
 //        try {
 //            ObjectMapper objectMapper = new ObjectMapper();
 //            OutboxEvent outboxEvent = new OutboxEvent();
-//            outboxEvent.setCreatedAt(LocalDateTime.now());
+//            outboxEvent.setCreatedAt(Instant.now());
 //            outboxEvent.setSent(false);
 //            outboxEvent.setEventType(EventType.CABBIE_REGISTERED);
 //            outboxEvent.setPayload(objectMapper.writeValueAsString(cabbieRequest));

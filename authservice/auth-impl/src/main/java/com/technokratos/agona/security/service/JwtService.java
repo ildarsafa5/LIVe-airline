@@ -29,9 +29,9 @@ public class JwtService {
     private final SecretKey secretKey;
     private final Long accessTokenExpirationTime;
     private final Long refreshTokenExpirationTime;
-
     private final RefreshTokenRepository refreshTokenRepository;
     private final AccountRepository accountRepository;
+
     public JwtService( @Value("${jwt.secret}") String jwtSecret,
                        @Value("${jwt.refreshtokenexpirationtime}") Long refreshTokenExpirationTime,
                        @Value("${jwt.accesstokenexpirationtime}") Long accessTokenExpirationTime,

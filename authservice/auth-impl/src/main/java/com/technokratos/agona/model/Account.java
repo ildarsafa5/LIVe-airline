@@ -1,30 +1,16 @@
 package com.technokratos.agona.model;
 
 import com.technokratos.agona.enums.Role;
-import jakarta.persistence.*;
-
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.UUID;
 
-@Entity
-@Table(name = "accounts")
-public class Account {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "account_id")
+public class Account {
     private UUID accountId;
-    @Column(unique = true, nullable = false)
     private String email;
-    @Column(nullable = false)
     private String password;
-    @Column(nullable = false)
-    @Enumerated(EnumType.STRING)
     private Role role;
-    @Column(name = "created_at",nullable = false)
     private Instant createdAt;
-    @Column(name = "updated_at")
     private Instant updatedAt;
 
 
