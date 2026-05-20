@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class MainUserDetailsService implements UserDetailsService {
 
-    private final AccountRepository  accountRepository;
+    private final AccountRepository accountRepository;
 
     public MainUserDetailsService(AccountRepository accountRepository) {
         this.accountRepository = accountRepository;

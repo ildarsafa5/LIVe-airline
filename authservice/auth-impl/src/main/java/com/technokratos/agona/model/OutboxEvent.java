@@ -1,31 +1,16 @@
 package com.technokratos.agona.model;
 
 import com.technokratos.agona.enums.EventType;
-import jakarta.persistence.*;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
-
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 
-@Entity
-@Table(name = "outbox_events")
+
 public class OutboxEvent {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "event_id")
     private UUID eventId;
-    @Column(name = "event_type",nullable = false)
-    @Enumerated(EnumType.STRING)
     private EventType eventType;
-    @Column(nullable = false)
     private Instant createdAt;
-    @Column(nullable = false)
     private boolean sent;
-    @Column(nullable = false,columnDefinition = "JSONB")
-    @JdbcTypeCode(SqlTypes.JSON)
     private String payload;
 
     public UUID getEventId() {

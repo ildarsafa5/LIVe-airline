@@ -8,7 +8,6 @@ import com.technokratos.agona.exception.PasswordException;
 import com.technokratos.agona.mapper.AccountMapper;
 import com.technokratos.agona.model.Account;
 import com.technokratos.agona.repository.AccountRepository;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.UUID;
 
 
@@ -40,19 +38,20 @@ public class AccountService {
     }
 
     @Transactional
-    @CachePut(value = "accounts",key = "#accountId")
-    public void updatePassword(UUID accountId, PasswordRequest passwordRequest) {
+    @CachePut(value = "accounts",key = "#result.accountId")
+    public AccountResponse updatePassword(UUID accountId, PasswordRequest passwordRequest) {
         Account account = accountRepository.findById(accountId).orElseThrow(() -> new AccountNotFoundException(String.format("Account with id %s not found!", accountId)));
         if (!passwordEncoder.matches(passwordRequest.getCurrentPassword(),account.getPassword())) {
             throw new PasswordException("Wrong password");
         }
         account.setUpdatedAt(Instant.now());
         account.setPassword(passwordEncoder.encode(passwordRequest.getNewPassword()));
+        return accountMapper.toResponse(accountRepository.save(account));
     }
 
     @Transactional
-    @CachePut(value = "accounts",key = "#accountId")
-    public void updateEmail(UUID accountId, EmailRequest emailRequest) {
+    @CachePut(value = "accounts",key = "#result.accountId")
+    public AccountResponse updateEmail(UUID accountId, EmailRequest emailRequest) {
         String email = emailRequest.getEmail();
         if (accountRepository.findByEmail(email).orElse(null) != null) {
             throw new IllegalArgumentException("Email already exists");
@@ -60,6 +59,7 @@ public class AccountService {
         Account account = accountRepository.findById(accountId).orElseThrow(() -> new AccountNotFoundException(String.format("Account with id %s not found!", accountId)));
         account.setUpdatedAt(Instant.now());
         account.setEmail(email);
+        return accountMapper.toResponse(accountRepository.save(account));
     }
 
 }
