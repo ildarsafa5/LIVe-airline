@@ -2,15 +2,14 @@ package com.technokratos.agona.controller;
 
 import com.technokratos.agona.api.UserApi;
 import com.technokratos.agona.client.UserServiceClient;
-import com.technokratos.agona.dtos.response.AccountResponse;
 import com.technokratos.agona.dtos.response.ClientResponse;
-import jakarta.servlet.http.HttpServletRequest;
+import com.technokratos.agona.security.userdetails.AccountUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
+import java.util.UUID;
+
 
 @RestController
 @RequiredArgsConstructor
@@ -20,11 +19,8 @@ public class UserController implements UserApi {
 
     @Override
     public ResponseEntity<ClientResponse> getPassengerProfile() {
-        HttpServletRequest request = ((ServletRequestAttributes)
-                RequestContextHolder.getRequestAttributes()).getRequest();
-        String auth = request.getHeader("Authorization");
-        AccountResponse accountResponse = (AccountResponse)
+        AccountUserDetails accountResponse = (AccountUserDetails)
                 SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        return ResponseEntity.ok(userServiceClient.getClientProfile(auth, accountResponse.getAccountId()));
+        return ResponseEntity.ok(userServiceClient.getClientProfile(UUID.fromString(accountResponse.getUsername())));
     }
 }
