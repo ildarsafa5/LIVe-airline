@@ -1,0 +1,62 @@
+databaseChangeLog:
+  - changeSet:
+      id: 01-cabbie
+      author: vanishboo
+      changes:
+        - createTable:
+            tableName: cabbie
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: first_name
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_name
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: middle_name
+                  type: varchar(100)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: phone
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: city
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: price
+                  type: decimal(10,2)
+                  constraints:
+                    nullable: false
+                    checkConstraint: price > 0
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
+                    checkConstraint: "status IN ('ACTIVE', 'SUSPENDED')"
+
+        - createIndex:
+            tableName: cabbie
+            indexName: idx_cabbie_city_status
+            columns:
+              - column:
+                  name: city
+              - column:
+                  name: status

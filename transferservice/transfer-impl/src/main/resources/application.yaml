@@ -1,0 +1,28 @@
+server:
+  port: 8087
+
+spring:
+  liquibase:
+    change-log: classpath:db/databasechangelog-master.yaml
+  datasource:
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    url: ${DB_TRANSFER_URL}
+  kafka:
+    bootstrap-servers: ${KAFKA_ADDRESS}
+    consumer:
+      group-id: transfer-service
+    listener:
+      ack-mode: manual
+  cache:
+    type: redis
+
+kafka:
+  topics:
+    payment-succeeded: payment-succeeded
+    payment-refund: payment-refund
+    transfer-cancelled: transfer-cancelled
+    transfer-confirmed: transfer-confirmed
+  outbox:
+    publish-delay: PT3S
+    cleanup-cron: "0 0 3 * * *"

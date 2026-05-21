@@ -1,0 +1,62 @@
+databaseChangeLog:
+  - changeSet:
+      id: 01-create-outbox
+      author: vanishboo
+      changes:
+        - createTable:
+            tableName: outbox_event
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: aggregate_type
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: aggregate_id
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: topic
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: kafka_key
+                  type: varchar(255)
+              - column:
+                  name: payload
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: published_at
+                  type: timestamptz
+              - column:
+                  name: attempt_count
+                  type: integer
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_error
+                  type: text
+        - sql:
+            sql: |
+              CREATE INDEX idx_outbox_unpublished
+              ON outbox_event (created_at)
+              WHERE published_at IS NULL;
+            rollback: DROP INDEX IF EXISTS idx_outbox_unpublished;
