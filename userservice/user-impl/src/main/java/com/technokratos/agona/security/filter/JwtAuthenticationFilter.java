@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 import javax.crypto.SecretKey;
 import java.io.IOException;
@@ -24,6 +25,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final SecretKey jwtSecret;
     private final AuthenticationManager authenticationManager;
+    private final AntPathMatcher matcher = new AntPathMatcher();
     private final List<String> publicPaths = List.of("/swagger-ui", "/v3/api-docs", "/swagger-ui.html","/error");
 
     public JwtAuthenticationFilter(String jwtSecret, AuthenticationManager authenticationManager) {
@@ -33,7 +35,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return publicPaths.stream().anyMatch(request.getServletPath()::startsWith);
+        String path = request.getServletPath();
+        String method = request.getMethod();
+
+        if ("GET".equals(method) && matcher.match("/api/client/{accountId}", path)) {
+            return true;
+        }
+        return publicPaths.stream().anyMatch(path::startsWith);
     }
 
     @Override
@@ -41,11 +49,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             String header = request.getHeader("Authorization");
             String jwtToken = HttpUtil.getToken(header);
-            Claims claims = JwtUtil.validateToken(jwtToken,jwtSecret);
-            if (checkIssuer(claims,request)) {
-                filterChain.doFilter(request,response);
-                return;
-            }
+            JwtUtil.validateToken(jwtToken,jwtSecret);
             AccountResponse accountResponse = JwtUtil.extractUser(jwtToken,jwtSecret);
             PreAuthenticatedAuthenticationToken authentication = new PreAuthenticatedAuthenticationToken(accountResponse,jwtToken);
             SecurityContextHolder.getContext().setAuthentication(authenticationManager.authenticate(authentication));
@@ -54,16 +58,4 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             HttpUtil.putExceptionInResponse(request,response,e, HttpServletResponse.SC_UNAUTHORIZED);
         }
     }
-
-
-    private boolean checkIssuer(Claims claims, HttpServletRequest request) {
-        if ("GET".equals(request.getMethod()) && request.getServletPath().startsWith("/client/") && request.getServletPath().length() > "/client/".length()) {
-            if (!"flight-service".equals(claims.getIssuer())) {
-                throw new InvalidAccessTokenException("Invalid token");
-            }
-            return true;
-        }
-        return false;
-    }
-
 }

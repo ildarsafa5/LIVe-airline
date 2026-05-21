@@ -41,7 +41,7 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(client -> client
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers(HttpMethod.GET,"/api/client/{accountId}").authenticated()
+                        .requestMatchers(HttpMethod.GET,"/api/client/{accountId}").permitAll()
                         .requestMatchers("/api/client/**").hasRole("CLIENT")
                         .anyRequest().authenticated()
                 )

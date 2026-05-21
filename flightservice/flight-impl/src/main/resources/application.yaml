@@ -50,7 +50,7 @@ booking:
   reminder-cron: "0 0 6 * * *"
 
 user-service:
-  url: ${GATEWAY_URL}
+  url: ${USER_SERVICE_URL}
 
 logger:
   level: debug
