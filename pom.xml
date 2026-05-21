@@ -17,6 +17,7 @@
         <module>paymentservice</module>
         <module>gateway</module>
         <module>logger</module>
+        <module>transferservice</module>
     </modules>
 
     <parent>
