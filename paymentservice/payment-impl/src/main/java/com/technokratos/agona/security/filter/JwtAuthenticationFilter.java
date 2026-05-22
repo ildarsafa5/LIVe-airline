@@ -16,18 +16,19 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import javax.crypto.SecretKey;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.security.interfaces.RSAPublicKey;
 import java.util.List;
 
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private final SecretKey jwtSecret;
+    private final RSAPublicKey publicKey;
     private final AuthenticationManager authenticationManager;
     private final List<String> publicPaths = List.of("/api/payments/webhook","/swagger-ui", "/v3/api-docs", "/swagger-ui.html","/error");
 
-    public JwtAuthenticationFilter(String jwtSecret,AuthenticationManager authenticationManager) {
-        this.jwtSecret = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+    public JwtAuthenticationFilter(RSAPublicKey publicKey,AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
+        this.publicKey = publicKey;
     }
 
     @Override
@@ -40,8 +41,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             String header = request.getHeader("Authorization");
             String jwtToken = HttpUtil.getToken(header);
-            JwtUtil.validateToken(jwtToken,jwtSecret);
-            AccountResponse accountResponse = JwtUtil.extractUser(jwtToken,jwtSecret);
+            JwtUtil.validateToken(jwtToken,publicKey);
+            AccountResponse accountResponse = JwtUtil.extractUser(jwtToken,publicKey);
             PreAuthenticatedAuthenticationToken authentication = new PreAuthenticatedAuthenticationToken(accountResponse,null);
             SecurityContextHolder.getContext().setAuthentication(authenticationManager.authenticate(authentication));
             filterChain.doFilter(request, response);

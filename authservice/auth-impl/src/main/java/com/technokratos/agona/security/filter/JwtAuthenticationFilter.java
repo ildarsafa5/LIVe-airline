@@ -3,6 +3,7 @@ package com.technokratos.agona.security.filter;
 
 
 import com.technokratos.agona.dtos.response.AccountResponse;
+import com.technokratos.agona.security.service.JwtService;
 import com.technokratos.agona.util.HttpUtil;
 import com.technokratos.agona.util.JwtUtil;
 import io.jsonwebtoken.security.Keys;
@@ -21,15 +22,16 @@ import java.util.List;
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private final SecretKey jwtSecret;
+    private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
-    private final List<String> publicPaths = List.of("/auth/login",
+    private final List<String> publicPaths = List.of("/.well-known/jwks.json",
+            "/auth/login",
             "/auth/register/client",
             "/auth/refresh","/swagger-ui", "/v3/api-docs", "/swagger-ui.html","/error");
 
-    public JwtAuthenticationFilter(String jwtSecret,AuthenticationManager authenticationManager) {
-        this.jwtSecret = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+    public JwtAuthenticationFilter(JwtService jwtService,AuthenticationManager authenticationManager) {
         this.authenticationManager = authenticationManager;
+        this.jwtService = jwtService;
     }
 
     @Override
@@ -42,8 +44,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             String header = request.getHeader("Authorization");
             String jwtToken = HttpUtil.getToken(header);
-            JwtUtil.validateToken(jwtToken,jwtSecret);
-            AccountResponse accountResponse = JwtUtil.extractUser(jwtToken,jwtSecret);
+            JwtUtil.validateToken(jwtToken,jwtService.getPublicKey());
+            AccountResponse accountResponse = JwtUtil.extractUser(jwtToken,jwtService.getPublicKey());
             PreAuthenticatedAuthenticationToken authentication = new PreAuthenticatedAuthenticationToken(accountResponse,jwtToken);
             SecurityContextHolder.getContext().setAuthentication(authenticationManager.authenticate(authentication));
             filterChain.doFilter(request, response);
