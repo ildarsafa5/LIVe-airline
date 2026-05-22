@@ -35,8 +35,8 @@ kafka:
     publish-delay: PT3S
     cleanup-cron: "0 0 3 * * *"
 
-jwt:
-  secret: ${JWT_SECRET}
+jwks:
+  url: ${JWKS_URL}
 minio:
   url: ${MINIO_URL}
   access-key: ${MINIO_ACCESS_KEY}
