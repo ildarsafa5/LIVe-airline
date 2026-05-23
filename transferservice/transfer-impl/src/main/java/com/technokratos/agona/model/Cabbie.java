@@ -19,7 +19,6 @@ import java.util.UUID;
 public class Cabbie {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(nullable = false, length = 100)
@@ -45,7 +44,7 @@ public class Cabbie {
     @Builder.Default
     private CabbieStatus status = CabbieStatus.ACTIVE;
 
-    @OneToOne(mappedBy = "cabbie", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne(mappedBy = "cabbie", cascade = CascadeType.ALL, orphanRemoval = true)
     private Car car;
 
     @OneToMany(mappedBy = "cabbie", cascade = CascadeType.ALL, orphanRemoval = true)

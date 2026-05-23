@@ -26,6 +26,12 @@ public interface FlightApi {
     @GetMapping("/search")
     ResponseEntity<List<FlightSearchResponse>> search(@ModelAttribute @Valid FlightSearchRequest flightSearchRequest);
 
+    @Operation(summary = "Get flight by id")
+    @ApiResponse(responseCode = "200", description = "Flight retrieved successfully")
+    @ApiResponse(responseCode = "404", description = "Flight not found")
+    @GetMapping("/{id}")
+    ResponseEntity<FlightResponse> getById(@PathVariable UUID id);
+
     @Operation(summary = "Get seats for a flight")
     @ApiResponse(responseCode = "200", description = "Seats retrieved successfully")
     @ApiResponse(responseCode = "404", description = "Flight not found")

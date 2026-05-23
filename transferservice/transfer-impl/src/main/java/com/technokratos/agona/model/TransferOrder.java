@@ -1,6 +1,7 @@
 package com.technokratos.agona.model;
 
 import com.technokratos.agona.enums.CarClass;
+import com.technokratos.agona.enums.TransferDirection;
 import com.technokratos.agona.enums.TransferStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -28,6 +29,9 @@ public class TransferOrder {
     @Column(nullable = false)
     private String userEmail;
 
+    @Column(nullable = false)
+    private UUID bookingId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cabbie_id")
     private Cabbie cabbie;
@@ -36,14 +40,21 @@ public class TransferOrder {
     @JoinColumn(name = "car_id")
     private Car car;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private TransferDirection direction;
+
+    @Column(nullable = false, columnDefinition = "text")
+    private String address;
+
     @Column(nullable = false, length = 100)
     private String city;
 
-    @Column(nullable = false, columnDefinition = "text")
-    private String pickupAddress;
+    @Column(nullable = false, length = 3)
+    private String airportCode;
 
-    @Column(nullable = false, columnDefinition = "text")
-    private String dropoffAddress;
+    @Column(nullable = false, length = 6)
+    private String scheduledOffset;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

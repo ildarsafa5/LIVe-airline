@@ -77,6 +77,11 @@ public class FlightService {
                 .toList();
     }
 
+    public Flight findById(UUID flightId) {
+        return flightRepository.findById(flightId)
+                .orElseThrow(() -> new FlightNotFoundException(flightId.toString()));
+    }
+
     public List<FlightSeat> getFlightSeats(UUID flightId) {
         if (!flightRepository.existsById(flightId)) {
             throw new FlightNotFoundException(flightId.toString());
