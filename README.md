@@ -1,93 +1,472 @@
-# LIVe airline
+# LIVe-airline ✈️
 
+Платформа бронирования авиабилетов, реализованная на **микросервисной архитектуре**. Поддерживает поиск рейсов, бронирование мест, онлайн-оплату, генерацию посадочных талонов и отображение погоды в аэропортах.
 
+---
 
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Архитектура системы
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/ildarsafa5-group/live-airline.git
-git branch -M main
-git push -uf origin main
+                        ┌──────────────────────────────────────┐
+                        │           API Gateway :8080           │
+                        │  Spring Cloud Gateway + Rate Limiter  │
+                        └──┬───────┬────────┬────────┬──────┬──┘
+                           │       │        │        │      │
+               ┌───────────┘   ┌───┘    ┌───┘    ┌──┘   ┌──┘
+               ▼               ▼        ▼        ▼      ▼
+          AuthService     UserService  FlightService  PaymentService  WeatherService
+            :8081           :8082       :8083          :8085           :8086
+               │               │          │              │               │
+               └───────────────┴──────────┴──────────────┴───────────────┘
+                                        │
+                              ┌─────────┴──────────┐
+                              │    Apache Kafka     │
+                              │      :9092          │
+                              └─────────┬──────────┘
+                                        │
+                              NotificationService
 ```
 
-## Integrate with your tools
+---
 
-* [Set up project integrations](https://gitlab.com/ildarsafa5-group/live-airline/-/settings/integrations)
+## Микросервисы
 
-## Collaborate with your team
+| Сервис | Порт | Описание |
+|---|---|---|
+| **gateway** | 8080 | Spring Cloud Gateway — единая точка входа, маршрутизация, rate limiting |
+| **authservice** | 8081 | Аутентификация, JWT (RSA), регистрация аккаунтов |
+| **userservice** | 8082 | Профили клиентов, паспорта, загранпаспорта |
+| **flightservice** | 8083 | Рейсы, бронирования, билеты, воздушные суда, аэропорты |
+| **paymentservice** | 8085 | Обработка платежей через YooKassa |
+| **weatherservice** | 8086 | Погода в аэропортах (Visual Crossing API) |
+| **notificationservice** | — | Email-уведомления (Kafka consumer) |
+| **logger** | — | Spring Boot Starter с AOP-логированием (общая библиотека) |
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Структура каждого сервиса
 
-## Test and Deploy
+Каждый сервис разбит на три Maven-модуля:
 
-Use the built-in continuous integration in GitLab.
+```
+<service>/
+├── <service>-api/     # OpenAPI-интерфейсы (Swagger-аннотации, DTO)
+├── <service>-db/      # Liquibase-миграции базы данных
+└── <service>-impl/    # Реализация: контроллеры, сервисы, конфиги
+```
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+---
 
-***
+## Технологический стек
 
-# Editing this README
+| Категория | Технология |
+|---|---|
+| Язык / Фреймворк | Java 17, Spring Boot 3.5 |
+| API Gateway | Spring Cloud Gateway (WebFlux) |
+| База данных | PostgreSQL (отдельная БД на каждый сервис) |
+| Миграции | Liquibase |
+| Кэширование | Redis (Spring Cache, Lettuce) |
+| Очереди сообщений | Apache Kafka 3.9 (KRaft, без Zookeeper) |
+| Аутентификация | JWT с RSA-ключами (асимметричное шифрование) |
+| Хранилище файлов | MinIO (посадочные талоны в PDF) |
+| Платёжная система | YooKassa API |
+| Погодный сервис | Visual Crossing Weather API |
+| Маппинг DTO | MapStruct |
+| Документация | SpringDoc OpenAPI / Swagger UI (агрегировано на Gateway) |
+| Логирование | Кастомный Spring Boot Starter (AOP, `@NoLogging`) |
+| Общие зависимости | `live-airline-common-library` (v1.3.3) |
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+---
 
-## Suggestions for a good README
+## Требования
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+- **Java 17+**
+- **Maven 3.8+**
+- **PostgreSQL 14+** — по одной базе данных для каждого сервиса
+- **Redis 7+**
+- **Apache Kafka 3.9+** (KRaft)
+- **MinIO** — для хранения PDF посадочных талонов
+- **YooKassa** — аккаунт для обработки платежей
+- **Visual Crossing** — API-ключ для получения погоды
 
-## Name
-Choose a self-explaining name for your project.
+---
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Установка и запуск
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### 1. Клонирование репозитория
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+```bash
+git clone https://gitlab.com/...
+cd LIVe-airline
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### 2. Запуск инфраструктуры (Kafka)
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+В репозитории есть `docker-compose.yml` с Kafka в KRaft-режиме и Kafka UI:
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```bash
+docker-compose up -d
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+| Сервис | URL |
+|---|---|
+| Kafka broker | `localhost:9092` |
+| Kafka UI | `http://localhost:8080` |
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+> Остальную инфраструктуру (PostgreSQL, Redis, MinIO) нужно запустить отдельно.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+### 3. Создание баз данных PostgreSQL
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+```sql
+CREATE DATABASE auth_db;
+CREATE DATABASE user_db;
+CREATE DATABASE flight_db;
+CREATE DATABASE payment_db;
+CREATE DATABASE notification_db;
+```
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+### 4. Генерация RSA-ключей для JWT
 
-## License
-For open source projects, say how it is licensed.
+```bash
+# Генерация приватного ключа
+openssl genpkey -algorithm RSA -out private_key.pem -pkeyopt rsa_keygen_bits:2048
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+# Извлечение публичного ключа
+openssl rsa -pubout -in private_key.pem -out public_key.pem
+```
+
+### 5. Настройка переменных окружения
+
+#### Auth Service (`:8081`)
+```env
+DB_USERNAME=your_db_user
+DB_PASSWORD=your_db_password
+DB_AUTH_URL=jdbc:postgresql://localhost:5432/auth_db
+REDIS_URL=redis://localhost:6379
+KAFKA_ADDRESS=localhost:9092
+JWT_PRIVATE_KEY=<содержимое private_key.pem>
+JWT_PUBLIC_KEY=<содержимое public_key.pem>
+```
+
+#### User Service (`:8082`)
+```env
+DB_USERNAME=your_db_user
+DB_PASSWORD=your_db_password
+DB_USER_URL=jdbc:postgresql://localhost:5432/user_db
+KAFKA_ADDRESS=localhost:9092
+JWKS_URL=http://localhost:8081/.well-known/jwks.json
+```
+
+#### Flight Service (`:8083`)
+```env
+DB_USERNAME=your_db_user
+DB_PASSWORD=your_db_password
+DB_FLIGHT_URL=jdbc:postgresql://localhost:5432/flight_db
+REDIS_URL=redis://localhost:6379
+KAFKA_ADDRESS=localhost:9092
+JWKS_URL=http://localhost:8081/.well-known/jwks.json
+MINIO_URL=http://localhost:9000
+MINIO_ACCESS_KEY=your_minio_access_key
+MINIO_SECRET_KEY=your_minio_secret_key
+MINIO_BUCKET=boarding-passes
+USER_SERVICE_URL=http://localhost:8082
+```
+
+#### Payment Service (`:8085`)
+```env
+KAFKA_ADDRESS=localhost:9092
+JWKS_URL=http://localhost:8081/.well-known/jwks.json
+YOOKASSA_SHOP_ID=your_shop_id
+YOOKASSA_SECRET_KEY=your_yookassa_secret_key
+```
+
+#### Weather Service (`:8086`)
+```env
+KAFKA_ADDRESS=localhost:9092
+JWKS_URL=http://localhost:8081/.well-known/jwks.json
+VISUAL_CROSSING_API_KEY=your_api_key
+VISUAL_CROSSING_URL=https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline
+```
+
+#### API Gateway (`:8080`)
+```env
+REDIS_URL=redis://localhost:6379
+AUTH_SERVICE_URL=http://localhost:8081
+USER_SERVICE_URL=http://localhost:8082
+FLIGHT_SERVICE_URL=http://localhost:8083
+PAYMENT_SERVICE_URL=http://localhost:8085
+WEATHER_SERVICE_URL=http://localhost:8086
+```
+
+### 6. Сборка и запуск сервисов
+
+```bash
+mvn clean package -DskipTests
+
+# Запускать в следующем порядке:
+java -jar authservice/auth-impl/target/auth-impl-*.jar
+java -jar userservice/user-impl/target/user-impl-*.jar
+java -jar flightservice/flight-impl/target/flight-impl-*.jar
+java -jar paymentservice/payment-impl/target/payment-impl-*.jar
+java -jar weatherservice/weather-impl/target/weather-impl-*.jar
+java -jar notificationservice/notification-impl/target/notification-impl-*.jar
+java -jar gateway/target/gateway-*.jar
+```
+
+---
+
+## API Gateway и маршрутизация
+
+Единая точка входа: `http://localhost:8080`
+
+| Маршрут | Сервис | Порт |
+|---|---|---|
+| `/auth/**`, `/api/account/**` | Auth Service | 8081 |
+| `/api/client/**` | User Service | 8082 |
+| `/api/flights/**`, `/api/bookings/**`, `/api/tickets/**`, `/api/airports/**`, `/api/aircrafts/**`, `/api/users/**` | Flight Service | 8083 |
+| `/api/payments/**` | Payment Service | 8085 |
+| `/api/weather/**` | Weather Service | 8086 |
+
+**Rate Limiting** (через Redis): 10 запросов/сек, burst до 20 — применяется ко всем маршрутам, ключ — IP-адрес.
+
+> `GET /api/client/{accountId}` — заблокирован на уровне Gateway (возвращает 403).
+
+---
+
+## Swagger UI
+
+Агрегированная документация всех сервисов доступна через Gateway:
+
+**`http://localhost:8080/swagger-ui.html`**
+
+Отдельные API-доки:
+
+| Сервис | URL |
+|---|---|
+| Auth Service | `http://localhost:8080/auth/v3/api-docs` |
+| User Service | `http://localhost:8080/user/v3/api-docs` |
+| Flight Service | `http://localhost:8080/flight/v3/api-docs` |
+| Payment Service | `http://localhost:8080/payment/v3/api-docs` |
+| Weather Service | `http://localhost:8080/weather/v3/api-docs` |
+
+---
+
+## Безопасность и аутентификация
+
+### JWT с RSA-ключами
+
+Auth Service генерирует токены с **асимметричным шифрованием (RSA)**. Публичный ключ публикуется через JWKS-эндпоинт, все остальные сервисы верифицируют токены без обращения к Auth Service.
+
+| Параметр | Значение |
+|---|---|
+| Access Token TTL | 1 час |
+| Refresh Token TTL | 7 дней |
+| JWKS URL | `http://localhost:8081/.well-known/jwks.json` |
+| Key ID | `auth-key-1` |
+
+### Роли
+
+| Роль | Описание |
+|---|---|
+| `CLIENT` | Обычный пользователь: поиск рейсов, бронирование |
+| (расширяемо) | Структура поддерживает добавление ролей (например, `ADMIN`) |
+
+---
+
+## Основные API-эндпоинты
+
+### Auth Service
+
+| Метод | URL | Описание |
+|---|---|---|
+| `POST` | `/auth/register` | Регистрация клиента |
+| `POST` | `/auth/login` | Вход (возвращает `accessToken` + `refreshToken`) |
+| `POST` | `/auth/refresh` | Обновление access-токена |
+| `POST` | `/auth/logout` | Выход (инвалидация refresh-токена) |
+| `GET` | `/.well-known/jwks.json` | Публичный ключ (JWKS) |
+| `GET` | `/api/account/me` | Информация о текущем аккаунте |
+
+### User Service
+
+| Метод | URL | Описание |
+|---|---|---|
+| `GET` | `/api/client/me` | Профиль текущего клиента |
+| `PUT` | `/api/client/me` | Обновление профиля |
+| `POST` | `/api/client/me/passport` | Добавление паспорта |
+| `POST` | `/api/client/me/travel-passport` | Добавление загранпаспорта |
+
+### Flight Service
+
+| Метод | URL | Описание |
+|---|---|---|
+| `GET` | `/api/flights/search` | Поиск рейсов (фильтры: аэропорт, дата, класс) |
+| `GET` | `/api/flights/{id}/seats` | Доступные места на рейсе |
+| `POST` | `/api/flights` | Создание рейса (admin) |
+| `PATCH` | `/api/flights/{id}` | Изменение рейса |
+| `PATCH` | `/api/flights/{id}/cancel` | Отмена рейса |
+| `POST` | `/api/bookings` | Создание бронирования |
+| `GET` | `/api/bookings` | Мои бронирования |
+| `GET` | `/api/bookings/{id}` | Бронирование по ID |
+| `PATCH` | `/api/bookings/{id}/cancel` | Отмена бронирования |
+| `GET` | `/api/tickets/{id}` | Билет по ID |
+| `GET` | `/api/airports` | Список аэропортов |
+| `GET` | `/api/aircrafts` | Список воздушных судов |
+
+### Payment Service
+
+| Метод | URL | Описание |
+|---|---|---|
+| `POST` | `/api/payments` | Инициировать оплату бронирования |
+| `GET` | `/api/payments/{id}` | Статус платежа |
+
+### Weather Service
+
+| Метод | URL | Описание |
+|---|---|---|
+| `GET` | `/api/weather/{city}` | Прогноз погоды по городу |
+
+---
+
+## Kafka — топики и потоки событий
+
+| Топик | Отправитель | Получатель | Описание |
+|---|---|---|---|
+| `airport-created` | Flight Service | Weather Service | Новый аэропорт добавлен — запустить получение погоды |
+| `booking-created` | Flight Service | Notification, Payment | Бронирование создано |
+| `booking-confirmed` | Flight Service | Notification | Бронирование подтверждено после оплаты |
+| `booking-cancelled` | Flight Service | Notification, Payment | Бронирование отменено |
+| `payment-succeeded` | Payment Service | Flight Service | Оплата прошла — подтвердить бронирование |
+| `payment-refund` | Flight Service | Payment Service | Возврат средств при отмене |
+| `flight-cancelled` | Flight Service | Notification | Рейс отменён |
+| `flight-rescheduled` | Flight Service | Notification | Рейс перенесён |
+| `flight-reminder` | Flight Service | Notification | Напоминание о рейсе (за 24ч, cron `0 0 6 * * *`) |
+| `boarding-pass-generation` | Flight Service | Flight Service | Генерация PDF посадочного талона |
+
+### Паттерн Transactional Outbox
+
+Auth Service и Flight Service используют Outbox Pattern: события сохраняются в таблицу `outbox_events` в рамках той же транзакции, что и основное действие. Отдельный `@Scheduled`-джоб вычитывает и публикует их в Kafka с задержкой 3 секунды.
+
+---
+
+## Бронирование — жизненный цикл
+
+```
+PENDING ──(оплата)──► CONFIRMED ──(регистрация)──► COMPLETED
+   │
+   └──(отмена / истечение TTL)──► CANCELLED
+```
+
+- **TTL бронирования:** 15 минут в статусе `PENDING`
+- **Проверка истечения:** каждую минуту
+- Посадочный талон генерируется как PDF (FreeType шрифт DejaVuSans), сохраняется в MinIO
+
+---
+
+## Модели данных
+
+### Auth Service
+
+```
+accounts
+└── account_id (UUID), email, password, role, created_at, updated_at
+
+outbox_events
+└── event_id, payload, created_at, processed_at
+
+refresh_tokens (Redis)
+└── token → account_id
+```
+
+### User Service
+
+```
+clients
+└── client_id (UUID), account_id, first_name, last_name, ...
+
+passports
+└── passport_id, client_id, series, number, issued_by, issued_at
+
+travel_passports
+└── travel_passport_id, client_id, number, country, expires_at
+```
+
+### Flight Service
+
+```
+aircraft
+└── id, model, economy_seats, business_seats
+
+aircraft_seat
+└── id, aircraft_id, seat_number, seat_class (ECONOMY/BUSINESS)
+
+airport
+└── id, iata_code, name, city, city_en, timezone
+
+flight
+└── id, flight_number, departure_airport_id, arrival_airport_id, aircraft_id
+    departure_time, arrival_time, status, base_price_economy, base_price_business
+
+flight_seat
+└── id, flight_id, aircraft_seat_id, is_available
+
+booking
+└── id, user_email, status, total_price, created_at, expires_at
+
+ticket
+└── id, booking_id, flight_id, flight_seat_id
+    first_name, last_name, passport, passenger_category, seat_class, price
+
+outbox_events
+└── id, event_type, payload, created_at
+```
+
+### Payment Service
+
+```
+payment
+└── id, booking_id, amount, status, yookassa_payment_id, created_at
+```
+
+---
+
+## Погодный сервис
+
+- При создании нового аэропорта Weather Service получает событие из Kafka и немедленно загружает прогноз погоды
+- Ежедневное обновление погоды по расписанию (`cron: 0 0 0 * * *`)
+- Данные получаются из Visual Crossing Weather API и кэшируются в Redis
+
+---
+
+## Модуль Logger (Spring Boot Starter)
+
+Подключается как зависимость во все сервисы. Реализует:
+- **AOP-логирование** всех публичных методов (вход/выход, аргументы, время выполнения)
+- Аннотация **`@NoLogging`** — исключает метод/класс из логирования (используется в auth-чувствительных методах)
+- Поддержка записи логов в файл (настраивается через `logger.file` и `logger.filePath`)
+- Autoconfiguration через `META-INF/spring/...AutoConfiguration.imports`
+
+---
+
+## Переменные окружения — сводная таблица
+
+| Переменная | Сервис | Описание |
+|---|---|---|
+| `DB_USERNAME` | все | Пользователь PostgreSQL |
+| `DB_PASSWORD` | все | Пароль PostgreSQL |
+| `DB_AUTH_URL` | auth | JDBC URL базы auth |
+| `DB_USER_URL` | user | JDBC URL базы user |
+| `DB_FLIGHT_URL` | flight | JDBC URL базы flight |
+| `REDIS_URL` | auth, flight, gateway | URL Redis (`redis://host:port`) |
+| `KAFKA_ADDRESS` | все | Адрес Kafka (`host:port`) |
+| `JWKS_URL` | user, flight, payment, weather | URL JWKS-эндпоинта auth-сервиса |
+| `JWT_PRIVATE_KEY` | auth | RSA приватный ключ (PEM) |
+| `JWT_PUBLIC_KEY` | auth | RSA публичный ключ (PEM) |
+| `MINIO_URL` | flight | URL MinIO |
+| `MINIO_ACCESS_KEY` | flight | Access key MinIO |
+| `MINIO_SECRET_KEY` | flight | Secret key MinIO |
+| `MINIO_BUCKET` | flight | Название бакета |
+| `USER_SERVICE_URL` | flight | URL User Service |
+| `VISUAL_CROSSING_API_KEY` | weather | API-ключ Visual Crossing |
+| `VISUAL_CROSSING_URL` | weather | Base URL Visual Crossing |
+| `AUTH_SERVICE_URL` | gateway | URL Auth Service |
+| `FLIGHT_SERVICE_URL` | gateway | URL Flight Service |
+| `PAYMENT_SERVICE_URL` | gateway | URL Payment Service |
+| `WEATHER_SERVICE_URL` | gateway | URL Weather Service |
