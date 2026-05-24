@@ -139,10 +139,6 @@ public class TransferService {
         return transferRepository.findByUserEmailOrderByCreatedAtDesc(userEmail);
     }
 
-    public TransferOrder getById(UUID transferId) {
-        return transferRepository.findById(transferId)
-                .orElseThrow(() -> new TransferNotFoundException(transferId.toString()));
-    }
 
     @Transactional
     public void confirm(PaymentSucceededEvent event) {

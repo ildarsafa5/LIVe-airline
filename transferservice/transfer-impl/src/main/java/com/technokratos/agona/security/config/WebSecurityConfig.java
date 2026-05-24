@@ -4,7 +4,6 @@ import com.technokratos.agona.security.filter.JwtAuthenticationFilter;
 import com.technokratos.agona.security.userdetails.JwtUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.ProviderManager;
@@ -42,10 +41,7 @@ public class WebSecurityConfig {
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/api/cabbie").hasRole("CABBIE")
-                        .requestMatchers(HttpMethod.POST,"/api/transfers").hasRole("CLIENT")
-                        .requestMatchers(HttpMethod.GET,"/api/transfers").hasAnyRole("CLIENT","CABBIE")
-                        .requestMatchers("/api/transfers/{id}/cancel").hasRole("CLIENT")
-                        .anyRequest().authenticated()
+                        .requestMatchers("/api/transfers/**").authenticated()
                 )
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable());
