@@ -17,7 +17,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyFactory;
+import java.security.interfaces.RSAPrivateKey;
+import java.security.interfaces.RSAPublicKey;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.security.spec.X509EncodedKeySpec;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.Date;
 import java.util.UUID;
 
@@ -26,21 +32,49 @@ import java.util.UUID;
 @NoLogging
 public class JwtService {
 
-    private final SecretKey secretKey;
+    private final RSAPrivateKey privateKey;
+    private final RSAPublicKey publicKey;
     private final Long accessTokenExpirationTime;
     private final Long refreshTokenExpirationTime;
     private final RefreshTokenRepository refreshTokenRepository;
     private final AccountRepository accountRepository;
+    private final String keyId;
 
-    public JwtService( @Value("${jwt.secret}") String jwtSecret,
+    public JwtService( @Value("${jwt.key-id}") String keyId,
+                       @Value("${jwt.private-key}") String privateKey,
+                       @Value("${jwt.public-key}") String publicKey,
                        @Value("${jwt.refreshtokenexpirationtime}") Long refreshTokenExpirationTime,
                        @Value("${jwt.accesstokenexpirationtime}") Long accessTokenExpirationTime,
-                       RefreshTokenRepository refreshTokenRepository, AccountRepository accountRepository) {
+                       RefreshTokenRepository refreshTokenRepository, AccountRepository accountRepository) throws Exception {
         this.refreshTokenRepository = refreshTokenRepository;
         this.accessTokenExpirationTime = accessTokenExpirationTime;
         this.refreshTokenExpirationTime = refreshTokenExpirationTime;
-        this.secretKey = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
         this.accountRepository = accountRepository;
+        this.privateKey = loadPrivateKey(privateKey);
+        this.publicKey = loadPublicKey(publicKey);
+        this.keyId = keyId;
+    }
+
+    private RSAPrivateKey loadPrivateKey(String base64Pem) throws Exception {
+        String cleaned = base64Pem
+                .replace("-----BEGIN PRIVATE KEY-----", "")
+                .replace("-----END PRIVATE KEY-----", "")
+                .replace("-----BEGIN RSA PRIVATE KEY-----", "")
+                .replace("-----END RSA PRIVATE KEY-----", "")
+                .replaceAll("\\s+", "");
+        byte[] keyBytes = Base64.getDecoder().decode(cleaned);
+        return (RSAPrivateKey) KeyFactory.getInstance("RSA")
+                .generatePrivate(new PKCS8EncodedKeySpec(keyBytes));
+    }
+
+    private RSAPublicKey loadPublicKey(String base64Pem) throws Exception {
+        String cleaned = base64Pem
+                .replace("-----BEGIN PUBLIC KEY-----", "")
+                .replace("-----END PUBLIC KEY-----", "")
+                .replaceAll("\\s+", "");
+        byte[] keyBytes = Base64.getDecoder().decode(cleaned);
+        return (RSAPublicKey) KeyFactory.getInstance("RSA")
+                .generatePublic(new X509EncodedKeySpec(keyBytes));
     }
 
     public String generateAccessToken(String email,String accountId, Role role) {
@@ -49,13 +83,22 @@ public class JwtService {
         Date expiration = Date.from(now.plusMillis(accessTokenExpirationTime));
 
         return Jwts.builder()
+                .header().keyId(keyId).and()
                 .subject(accountId)
                 .claim("role", role.name())
                 .claim("email",email)
                 .issuedAt(issuedAt)
                 .expiration(expiration)
-                .signWith(secretKey, Jwts.SIG.HS256)
+                .signWith(privateKey, Jwts.SIG.RS256)
                 .compact();
+    }
+
+    public RSAPublicKey getPublicKey() {
+        return publicKey;
+    }
+
+    public String getKeyId() {
+        return keyId;
     }
 
     public String generateRefreshToken(String accountId) {

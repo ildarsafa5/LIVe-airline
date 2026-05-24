@@ -5,6 +5,7 @@ import com.technokratos.agona.security.userdetails.JwtUserDetailsService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.ProviderManager;
@@ -15,17 +16,19 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationProvider;
 
+import java.security.interfaces.RSAPublicKey;
+
 @Configuration
 @EnableWebSecurity
 public class WebSecurityConfig {
 
-    private JwtUserDetailsService jwtUserDetailsService;
-    private String jwtSecret;
+    private final RSAPublicKey publicKey;
+    private final JwtUserDetailsService jwtUserDetailsService;
 
-    public WebSecurityConfig(@Value("${jwt.secret}") String jwtSecret,
+    public WebSecurityConfig(RSAPublicKey publicKey,
                              JwtUserDetailsService jwtUserDetailsService) {
         this.jwtUserDetailsService = jwtUserDetailsService;
-        this.jwtSecret = jwtSecret;
+        this.publicKey = publicKey;
     }
 
 
@@ -40,6 +43,7 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(client -> client
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/client/{accountId}").permitAll()
                         .requestMatchers("/api/client/**").hasRole("CLIENT")
                         .anyRequest().authenticated()
                 )
@@ -65,7 +69,7 @@ public class WebSecurityConfig {
 
     @Bean
     public JwtAuthenticationFilter jwtAuthenticationFilter() {
-        return new JwtAuthenticationFilter(jwtSecret,authenticationManager());
+        return new JwtAuthenticationFilter(publicKey,authenticationManager());
     }
 
 }

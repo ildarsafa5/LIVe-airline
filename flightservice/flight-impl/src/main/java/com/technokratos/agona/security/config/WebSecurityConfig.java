@@ -17,16 +17,18 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationProvider;
 
+import java.security.interfaces.RSAPublicKey;
+
 @Configuration
 @EnableWebSecurity
 public class WebSecurityConfig {
 
-    @Value("${jwt.secret}")
-    private String jwtSecret;
+    private final RSAPublicKey publicKey;
     private final JwtUserDetailsService jwtUserDetailsService;
 
-    public WebSecurityConfig(JwtUserDetailsService jwtUserDetailsService) {
+    public WebSecurityConfig(RSAPublicKey publicKey,JwtUserDetailsService jwtUserDetailsService) {
         this.jwtUserDetailsService = jwtUserDetailsService;
+        this.publicKey = publicKey;
     }
 
     @Bean
@@ -73,6 +75,6 @@ public class WebSecurityConfig {
 
     @Bean
     public JwtAuthenticationFilter jwtAuthenticationFilter() {
-        return new JwtAuthenticationFilter(jwtSecret,authenticationManager());
+        return new JwtAuthenticationFilter(publicKey,authenticationManager());
     }
 }

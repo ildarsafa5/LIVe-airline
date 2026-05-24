@@ -57,6 +57,14 @@ spring:
                     redis-rate-limiter.replenishRate: 10
                     redis-rate-limiter.burstCapacity: 20
 
+            - id: block-get-client
+              uri: no://op
+              predicates:
+                - Path=/api/client/{accountId}
+                - Method=GET
+              filters:
+                - SetStatus=403
+
             - id: user-service
               uri: ${USER_SERVICE_URL:http://localhost:8082}
               predicates:

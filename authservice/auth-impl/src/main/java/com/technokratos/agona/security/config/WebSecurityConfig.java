@@ -48,6 +48,7 @@ public class WebSecurityConfig {
                         .requestMatchers("/auth/login",
                                 "/auth/register/client",
                                 "/auth/refresh").permitAll()
+                        .requestMatchers("/.well-known/jwks.json").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                         .anyRequest().authenticated()
                 )

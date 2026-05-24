@@ -22,7 +22,7 @@ public class UserServiceClient {
     @Value("${user-service.url}")
     private String userServiceUrl;
 
-    public ClientResponse getClientProfile(String bearerToken, UUID accountId) {
+    public ClientResponse getClientProfile(UUID accountId) {
         HttpHeaders headers = new HttpHeaders();
         HttpEntity<Void> entity = new HttpEntity<>(headers);
 
