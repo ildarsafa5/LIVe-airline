@@ -38,12 +38,17 @@ public class WebSecurityConfig {
                 .addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/error").permitAll()
+                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/flights/search",
                                 "/api/flights/{id}/seats",
-                                "/api/airports",
-                                "/api/airports/{id}"
-                                ).permitAll()
-                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
+                                "/api/flights/{id}",
+                                "/api/bookings/{id}"
+                        ).permitAll()
+                        .requestMatchers("/api/flights/**").hasRole("SCHEDULER")
+                        .requestMatchers("/api/aircrafts/**",
+                                "/api/airports/**").hasRole("ADMIN")
+                        .requestMatchers("/api/bookings/**",
+                                "/api/tickets" ).hasRole("CLIENT")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form.disable())

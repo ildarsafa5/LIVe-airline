@@ -23,7 +23,6 @@ public class TransferController implements TransferApi {
     private final TransferMapper transferMapper;
 
     @Override
-    @PreAuthorize("hasRole('CLIENT')")
     public ResponseEntity<TransferResponse> create(TransferCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(transferMapper.toResponse(transferService.create(
@@ -34,7 +33,6 @@ public class TransferController implements TransferApi {
     }
 
     @Override
-    @PreAuthorize("hasRole('CLIENT')")
     public ResponseEntity<List<TransferResponse>> getMy() {
         String email = SecurityUtil.getCurrentUserEmail();
         return ResponseEntity.ok(
@@ -45,7 +43,13 @@ public class TransferController implements TransferApi {
     }
 
     @Override
-    @PreAuthorize("hasRole('CLIENT') and hasPermission(#id, 'TransferOrder', 'owner')")
+    @PreAuthorize("hasPermission(#id, 'TransferOrder', 'owner')")
+    public ResponseEntity<TransferResponse> getById(UUID id) {
+        return ResponseEntity.ok(transferMapper.toResponse(transferService.getById(id)));
+    }
+
+    @Override
+    @PreAuthorize("hasPermission(#id, 'TransferOrder', 'owner')")
     public ResponseEntity<TransferResponse> cancel(UUID id) {
         return ResponseEntity.ok(transferMapper.toResponse(transferService.cancel(id)));
     }

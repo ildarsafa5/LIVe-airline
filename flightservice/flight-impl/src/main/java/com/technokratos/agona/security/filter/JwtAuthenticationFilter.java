@@ -30,14 +30,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String path = request.getServletPath();
         String method = request.getMethod();
 
-        return request.getServletPath().startsWith("/error") || ("GET".equals(method) && (
-                "/api/flights/search".equals(path) ||
-                        path.matches("/api/flights/[^/]+/seats") ||
-                        path.equals("/api/airports") ||
-                        path.matches("/api/airports/[^/]+")
-        ) || path.startsWith("/swagger-ui") ||
+        return path.startsWith("/error") ||
+                path.startsWith("/swagger-ui") ||
                 path.startsWith("/v3/api-docs") ||
-                path.equals("/swagger-ui.html"));
+                path.equals("/swagger-ui.html") ||
+                ("GET".equals(method) && (
+                        path.equals("/api/flights/search") ||
+                                path.matches("/api/(flights|bookings|airports)/[^/]+(/seats)?") ||
+                                path.equals("/api/airports")
+                ));
     }
 
     @Override

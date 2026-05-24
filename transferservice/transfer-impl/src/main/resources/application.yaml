@@ -43,5 +43,5 @@ transfer:
     busy-window: PT1H
 
 flight-service:
-  url: ${GATEWAY_URL}
+  url: ${FLIGHT_SERVICE_URL}
 

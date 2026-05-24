@@ -41,6 +41,9 @@ public class WorkingHoursService {
                 .map(s -> s.getDayOfWeek())
                 .collect(Collectors.toList());
         if (days.contains(workingHoursRequest.getDayOfWeek())) throw new ValidationException("Day already exists");
+        if (workingHoursRequest.getStartTime().isAfter(workingHoursRequest.getEndTime())) {
+            throw new ValidationException("Start time is after end time");
+        }
         workingHours.add(workingHoursMapper.toWorkingHours(workingHoursRequest));
         cabbie.setWorkingHours(workingHours);
     }
