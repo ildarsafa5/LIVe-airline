@@ -28,12 +28,6 @@ public interface TransferApi {
     @GetMapping
     ResponseEntity<List<TransferResponse>> getMy();
 
-    @Operation(summary = "Get transfer by id")
-    @ApiResponse(responseCode = "200", description = "Transfer found")
-    @ApiResponse(responseCode = "404", description = "Transfer not found")
-    @GetMapping("/{id}")
-    ResponseEntity<TransferResponse> getById(@PathVariable UUID id);
-
     @Operation(summary = "Cancel transfer")
     @ApiResponse(responseCode = "200", description = "Transfer cancelled")
     @ApiResponse(responseCode = "404", description = "Transfer not found")

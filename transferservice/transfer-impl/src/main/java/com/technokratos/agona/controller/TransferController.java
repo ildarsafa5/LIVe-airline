@@ -44,12 +44,6 @@ public class TransferController implements TransferApi {
 
     @Override
     @PreAuthorize("hasPermission(#id, 'TransferOrder', 'owner')")
-    public ResponseEntity<TransferResponse> getById(UUID id) {
-        return ResponseEntity.ok(transferMapper.toResponse(transferService.getById(id)));
-    }
-
-    @Override
-    @PreAuthorize("hasPermission(#id, 'TransferOrder', 'owner')")
     public ResponseEntity<TransferResponse> cancel(UUID id) {
         return ResponseEntity.ok(transferMapper.toResponse(transferService.cancel(id)));
     }
