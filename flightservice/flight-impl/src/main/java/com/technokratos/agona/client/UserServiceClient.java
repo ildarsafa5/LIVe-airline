@@ -24,7 +24,6 @@ public class UserServiceClient {
 
     public ClientResponse getClientProfile(String bearerToken, UUID accountId) {
         HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", bearerToken);
         HttpEntity<Void> entity = new HttpEntity<>(headers);
 
         try {

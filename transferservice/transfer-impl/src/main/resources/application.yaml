@@ -14,8 +14,6 @@ spring:
       group-id: transfer-service-group
     listener:
       ack-mode: manual
-  cache:
-    type: redis
 
 kafka:
   topics:
@@ -27,5 +25,20 @@ kafka:
     publish-delay: PT3S
     cleanup-cron: "0 0 3 * * *"
 
+
 jwks:
   url: ${JWKS_URL}
+
+transfer:
+  coefficient:
+    economy: 1.0
+    comfort: 1.5
+    business: 2.0
+    premium: 3.0
+  timing:
+    pickup-before-departure: PT2H
+    busy-window: PT1H
+
+flight-service:
+  url: ${GATEWAY_URL}
+

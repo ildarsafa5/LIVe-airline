@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 01-add-airport-code-to-transfer-order
+      author: vanishboo
+      changes:
+        - addColumn:
+            tableName: transfer_order
+            columns:
+              - column:
+                  name: airport_code
+                  type: varchar(3)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: scheduled_offset
+                  type: varchar(6)
+                  constraints:
+                    nullable: false
