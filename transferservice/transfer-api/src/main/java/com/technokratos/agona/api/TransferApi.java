@@ -18,24 +18,25 @@ public interface TransferApi {
 
     @Operation(summary = "Create transfer for a booking")
     @ApiResponse(responseCode = "201", description = "Transfer created")
-    @ApiResponse(responseCode = "404", description = "Booking or flight not found")
-    @ApiResponse(responseCode = "409", description = "Booking not confirmed, time passed, duplicate or no available cabbie")
+    @ApiResponse(responseCode = "400", description = "Invalid request body")
+    @ApiResponse(responseCode = "401", description = "Not authenticated")
+    @ApiResponse(responseCode = "403", description = "Not a CLIENT")
+    @ApiResponse(responseCode = "404", description = "Booking, flight or cabbie's car not found")
+    @ApiResponse(responseCode = "409", description = "Booking not confirmed, time passed, duplicate transfer or no available cabbie")
     @PostMapping
     ResponseEntity<TransferResponse> create(@RequestBody @Valid TransferCreateRequest request);
 
     @Operation(summary = "Get my transfers")
     @ApiResponse(responseCode = "200", description = "List of transfers for current user")
+    @ApiResponse(responseCode = "401", description = "Not authenticated")
+    @ApiResponse(responseCode = "403", description = "Not a CLIENT")
     @GetMapping
     ResponseEntity<List<TransferResponse>> getMy();
 
-    @Operation(summary = "Get transfer by id")
-    @ApiResponse(responseCode = "200", description = "Transfer found")
-    @ApiResponse(responseCode = "404", description = "Transfer not found")
-    @GetMapping("/{id}")
-    ResponseEntity<TransferResponse> getById(@PathVariable UUID id);
-
     @Operation(summary = "Cancel transfer")
     @ApiResponse(responseCode = "200", description = "Transfer cancelled")
+    @ApiResponse(responseCode = "401", description = "Not authenticated")
+    @ApiResponse(responseCode = "403", description = "Not a CLIENT or not the owner of this transfer")
     @ApiResponse(responseCode = "404", description = "Transfer not found")
     @ApiResponse(responseCode = "409", description = "Transfer cannot be cancelled in current status")
     @PatchMapping("/{id}/cancel")
