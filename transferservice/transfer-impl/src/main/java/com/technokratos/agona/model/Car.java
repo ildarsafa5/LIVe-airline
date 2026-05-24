@@ -4,6 +4,7 @@ import com.technokratos.agona.enums.CarClass;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
@@ -32,5 +33,8 @@ public class Car {
 
     @Column(nullable = false, length = 20)
     private String plateNumber;
+
+    private Instant createdAt;
+
 
 }

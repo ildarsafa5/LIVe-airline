@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -19,7 +20,6 @@ import java.util.UUID;
 public class Cabbie {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(nullable = false, length = 100)
@@ -28,7 +28,7 @@ public class Cabbie {
     @Column(nullable = false, length = 100)
     private String lastName;
 
-    @Column(nullable = true, length = 100)
+    @Column(length = 100)
     private String middleName;
 
     @Column(nullable = false, length = 20)
@@ -45,11 +45,12 @@ public class Cabbie {
     @Builder.Default
     private CabbieStatus status = CabbieStatus.ACTIVE;
 
-    @OneToOne(mappedBy = "cabbie", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne(mappedBy = "cabbie", cascade = CascadeType.ALL, orphanRemoval = true)
     private Car car;
 
     @OneToMany(mappedBy = "cabbie", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<WorkingHours> workingHours = new ArrayList<>();
 
+    private Instant createdAt;
 }

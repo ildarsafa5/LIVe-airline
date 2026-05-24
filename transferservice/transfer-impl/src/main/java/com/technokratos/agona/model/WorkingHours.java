@@ -3,7 +3,7 @@ package com.technokratos.agona.model;
 import com.technokratos.agona.enums.Day;
 import jakarta.persistence.*;
 import lombok.*;
-
+import java.time.Instant;
 import java.time.LocalTime;
 import java.util.UUID;
 
@@ -34,4 +34,5 @@ public class WorkingHours {
     @Column(nullable = false)
     private LocalTime endTime;
 
+    private Instant createdAt;
 }

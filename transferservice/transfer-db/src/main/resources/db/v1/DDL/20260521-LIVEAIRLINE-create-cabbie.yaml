@@ -9,7 +9,6 @@ databaseChangeLog:
               - column:
                   name: id
                   type: uuid
-                  defaultValueComputed: gen_random_uuid()
                   constraints:
                     primaryKey: true
                     nullable: false
@@ -51,6 +50,11 @@ databaseChangeLog:
                   constraints:
                     nullable: false
                     checkConstraint: "status IN ('ACTIVE', 'SUSPENDED')"
+              - column:
+                  name: created_at
+                  type: TIMESTAMPTZ
+                  constraints:
+                    nullable: false
 
         - createIndex:
             tableName: cabbie
