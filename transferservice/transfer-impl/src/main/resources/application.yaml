@@ -21,6 +21,9 @@ kafka:
     payment-refund: payment-refund
     transfer-cancelled: transfer-cancelled
     transfer-confirmed: transfer-confirmed
+    transfer-rescheduled: transfer-rescheduled
+    flight-rescheduled: flight-rescheduled
+    flight-cancelled: flight-cancelled
   outbox:
     publish-delay: PT3S
     cleanup-cron: "0 0 3 * * *"

@@ -27,7 +27,6 @@ public interface CabbieRepository extends JpaRepository<Cabbie, UUID> {
             SELECT 1 FROM TransferOrder o
             WHERE o.cabbie.id = c.id
               AND o.status IN (
-                  com.technokratos.agona.enums.TransferStatus.ASSIGNED,
                   com.technokratos.agona.enums.TransferStatus.CONFIRMED,
                   com.technokratos.agona.enums.TransferStatus.IN_PROGRESS
               )
@@ -37,7 +36,6 @@ public interface CabbieRepository extends JpaRepository<Cabbie, UUID> {
             SELECT COUNT(o2) FROM TransferOrder o2
             WHERE o2.cabbie.id = c.id
               AND o2.status IN (
-                  com.technokratos.agona.enums.TransferStatus.ASSIGNED,
                   com.technokratos.agona.enums.TransferStatus.CONFIRMED,
                   com.technokratos.agona.enums.TransferStatus.IN_PROGRESS
               )

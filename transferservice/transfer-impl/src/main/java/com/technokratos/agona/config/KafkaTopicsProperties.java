@@ -10,6 +10,9 @@ import org.springframework.context.annotation.Configuration;
 public class KafkaTopicsProperties {
     private String transferConfirmed;
     private String transferCancelled;
+    private String transferRescheduled;
     private String paymentSucceeded;
     private String paymentRefund;
+    private String flightRescheduled;
+    private String flightCancelled;
 }

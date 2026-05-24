@@ -1,20 +1,28 @@
 package com.technokratos.agona.service;
 
 import com.technokratos.agona.client.FlightClient;
+import com.technokratos.agona.config.KafkaTopicsProperties;
 import com.technokratos.agona.config.TransferCoefficientsProperties;
 import com.technokratos.agona.config.TransferTimingsProperties;
+import com.technokratos.agona.dtos.events.FlightCancelledEvent;
+import com.technokratos.agona.dtos.events.FlightRescheduledEvent;
+import com.technokratos.agona.dtos.events.PaymentRefundEvent;
+import com.technokratos.agona.dtos.events.PaymentSucceededEvent;
+import com.technokratos.agona.dtos.events.TransferCancelledEvent;
+import com.technokratos.agona.dtos.events.TransferConfirmedEvent;
+import com.technokratos.agona.dtos.events.TransferRescheduledEvent;
 import com.technokratos.agona.dtos.request.TransferCreateRequest;
 import com.technokratos.agona.dtos.response.BookingResponse;
 import com.technokratos.agona.dtos.response.FlightResponse;
-import com.technokratos.agona.enums.BookingStatus;
-import com.technokratos.agona.enums.CarClass;
-import com.technokratos.agona.enums.Day;
-import com.technokratos.agona.enums.TransferDirection;
-import com.technokratos.agona.enums.TransferStatus;
+import com.technokratos.agona.enums.*;
 import com.technokratos.agona.exception.NoAvailableCabbieException;
+import com.technokratos.agona.exception.TransferNotFoundException;
+import com.technokratos.agona.exception.TransferNotModifiableException;
 import com.technokratos.agona.exceptions.ConflictException;
 import com.technokratos.agona.exceptions.NotFoundException;
+import com.technokratos.agona.kafka.OutboxWriter;
 import com.technokratos.agona.model.Cabbie;
+import com.technokratos.agona.model.Car;
 import com.technokratos.agona.model.TransferOrder;
 import com.technokratos.agona.repository.CabbieRepository;
 import com.technokratos.agona.repository.TransferOrderRepository;
@@ -26,6 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -34,10 +44,12 @@ import java.util.UUID;
 public class TransferService {
 
     private final CabbieRepository cabbieRepository;
-    private final TransferOrderRepository orderRepository;
+    private final TransferOrderRepository transferRepository;
     private final FlightClient flightClient;
     private final TransferCoefficientsProperties coefficients;
     private final TransferTimingsProperties timings;
+    private final OutboxWriter outboxWriter;
+    private final KafkaTopicsProperties topics;
 
     @Transactional
     public TransferOrder create(TransferCreateRequest request, UUID clientAccountId, String userEmail) {
@@ -70,7 +82,7 @@ public class TransferService {
             throw new ConflictException("Время поездки уже прошло");
         }
 
-        orderRepository.findByBookingIdAndDirection(request.getBookingId(), request.getDirection())
+        transferRepository.findByBookingIdAndDirection(request.getBookingId(), request.getDirection())
                 .ifPresent(o -> {
                     throw new ConflictException("На эту бронь уже есть трансфер в этом направлении");
                 });
@@ -111,7 +123,7 @@ public class TransferService {
                 .price(price)
                 .status(TransferStatus.PENDING)
                 .build();
-        return orderRepository.save(order);
+        return transferRepository.save(order);
     }
 
     private BigDecimal coefficientFor(CarClass carClass) {
@@ -121,5 +133,178 @@ public class TransferService {
             case BUSINESS -> coefficients.getBusiness();
             case PREMIUM -> coefficients.getPremium();
         };
+    }
+
+    public List<TransferOrder> getMyTransfers(String userEmail) {
+        return transferRepository.findByUserEmailOrderByCreatedAtDesc(userEmail);
+    }
+
+    public TransferOrder getById(UUID transferId) {
+        return transferRepository.findById(transferId)
+                .orElseThrow(() -> new TransferNotFoundException(transferId.toString()));
+    }
+
+    @Transactional
+    public void confirm(PaymentSucceededEvent event) {
+        TransferOrder transfer = transferRepository.findById(event.getOrderId())
+                .orElseThrow(() -> new TransferNotFoundException(event.getOrderId().toString()));
+        if (transfer.getStatus() == TransferStatus.CONFIRMED) {
+            return;
+        }
+        if (transfer.getStatus() != TransferStatus.PENDING) {
+            publishPaymentRefundRequested(transfer);
+            return;
+        }
+        transfer.setStatus(TransferStatus.CONFIRMED);
+        transfer.setConfirmedAt(Instant.now());
+
+        publishTransferConfirmed(transfer);
+    }
+
+    @Transactional
+    public void reschedule(FlightRescheduledEvent event) {
+        List<TransferOrder> transfers = transferRepository.findByBookingId(event.getBookingId());
+        for (TransferOrder transfer : transfers) {
+            if (transfer.getStatus() == TransferStatus.CANCELLED || transfer.getStatus() == TransferStatus.COMPLETED) {
+                continue;
+            }
+            OffsetDateTime newPickupTime = transfer.getDirection() == TransferDirection.TO_AIRPORT
+                    ? event.getNewDepartureTime().minus(timings.getPickupBeforeDeparture())
+                    : event.getNewArrivalTime();
+            OffsetDateTime oldPickupTime = transfer.getScheduledAt()
+                    .atOffset(ZoneOffset.of(transfer.getScheduledOffset()));
+
+            transfer.setScheduledAt(newPickupTime.toInstant());
+            transfer.setScheduledOffset(newPickupTime.getOffset().getId());
+
+            publishTransferRescheduled(transfer, oldPickupTime, newPickupTime);
+        }
+    }
+
+    @Transactional
+    public void cancelByFlight(FlightCancelledEvent event) {
+        List<TransferOrder> transfers = transferRepository.findByBookingId(event.getBookingId());
+        for (TransferOrder transfer : transfers) {
+            if (transfer.getStatus() == TransferStatus.CANCELLED || transfer.getStatus() == TransferStatus.COMPLETED) {
+                continue;
+            }
+            boolean wasConfirmed = transfer.getStatus() == TransferStatus.CONFIRMED;
+            transfer.setStatus(TransferStatus.CANCELLED);
+
+            if (wasConfirmed) {
+                publishPaymentRefundRequested(transfer);
+            }
+            publishTransferCancelled(transfer);
+        }
+    }
+
+    @Transactional
+    public TransferOrder cancel(UUID transferId) {
+        TransferOrder transfer = transferRepository.findById(transferId)
+                .orElseThrow(() -> new TransferNotFoundException(transferId.toString()));
+
+        if (transfer.getStatus() != TransferStatus.PENDING && transfer.getStatus() != TransferStatus.CONFIRMED) {
+            throw new TransferNotModifiableException(transferId, transfer.getStatus());
+        }
+
+        boolean wasConfirmed = transfer.getStatus() == TransferStatus.CONFIRMED;
+        transfer.setStatus(TransferStatus.CANCELLED);
+
+        if (wasConfirmed) {
+            publishPaymentRefundRequested(transfer);
+            publishTransferCancelled(transfer);
+        }
+        return transfer;
+    }
+
+
+    private void publishPaymentRefundRequested(TransferOrder transfer) {
+        PaymentRefundEvent event = PaymentRefundEvent.builder()
+                .orderId(transfer.getId())
+                .orderType(OrderType.TRANSFER)
+                .build();
+
+        outboxWriter.write(
+                topics.getPaymentRefund(),
+                "transfer",
+                transfer.getId().toString(),
+                transfer.getUserEmail(),
+                event
+        );
+    }
+
+    private void publishTransferConfirmed(TransferOrder transfer) {
+        Cabbie cabbie = transfer.getCabbie();
+        Car car = transfer.getCar();
+        OffsetDateTime scheduledAt = transfer.getScheduledAt()
+                .atOffset(ZoneOffset.of(transfer.getScheduledOffset()));
+
+        TransferConfirmedEvent event = TransferConfirmedEvent.builder()
+                .messageId(UUID.randomUUID())
+                .email(transfer.getUserEmail())
+                .transferId(transfer.getId())
+                .bookingId(transfer.getBookingId())
+                .direction(transfer.getDirection())
+                .address(transfer.getAddress())
+                .city(transfer.getCity())
+                .airportCode(transfer.getAirportCode())
+                .scheduledAt(scheduledAt)
+                .carClass(transfer.getCarClass())
+                .price(transfer.getPrice())
+                .cabbieFirstName(cabbie.getFirstName())
+                .cabbieLastName(cabbie.getLastName())
+                .cabbiePhone(cabbie.getPhone())
+                .carModel(car.getModel())
+                .plateNumber(car.getPlateNumber())
+                .build();
+
+        outboxWriter.write(
+                topics.getTransferConfirmed(),
+                "transfer",
+                transfer.getId().toString(),
+                transfer.getUserEmail(),
+                event
+        );
+    }
+
+    private void publishTransferRescheduled(TransferOrder transfer, OffsetDateTime oldTime, OffsetDateTime newTime) {
+        Cabbie cabbie = transfer.getCabbie();
+        TransferRescheduledEvent event = TransferRescheduledEvent.builder()
+                .messageId(UUID.randomUUID())
+                .email(transfer.getUserEmail())
+                .transferId(transfer.getId())
+                .bookingId(transfer.getBookingId())
+                .oldScheduledAt(oldTime)
+                .newScheduledAt(newTime)
+                .city(transfer.getCity())
+                .airportCode(transfer.getAirportCode())
+                .cabbieFirstName(cabbie.getFirstName())
+                .cabbieLastName(cabbie.getLastName())
+                .cabbiePhone(cabbie.getPhone())
+                .build();
+
+        outboxWriter.write(
+                topics.getTransferRescheduled(),
+                "transfer",
+                transfer.getId().toString(),
+                transfer.getUserEmail(),
+                event
+        );
+    }
+
+    private void publishTransferCancelled(TransferOrder transfer) {
+        TransferCancelledEvent event = TransferCancelledEvent.builder()
+                .messageId(UUID.randomUUID())
+                .email(transfer.getUserEmail())
+                .bookingId(transfer.getBookingId())
+                .transferId(transfer.getId())
+                .build();
+        outboxWriter.write(
+                topics.getTransferCancelled(),
+                "transfer",
+                transfer.getId().toString(),
+                transfer.getUserEmail(),
+                event
+        );
     }
 }
