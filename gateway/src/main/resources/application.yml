@@ -108,6 +108,16 @@ spring:
                     key-resolver: "#{@ipKeyResolver}"
                     redis-rate-limiter.replenishRate: 10
                     redis-rate-limiter.burstCapacity: 20
+            - id: transfer-service
+              uri: ${TRANSFER_SERVICE_URL:http://localhost:8087}
+              predicates:
+                - Path=/api/cabbie/**,/api/transfers/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 10
+                    redis-rate-limiter.burstCapacity: 20
 
 springdoc:
   swagger-ui:
@@ -129,6 +139,8 @@ springdoc:
 
       - name: Weather Service
         url: /weather/v3/api-docs
+      - name: Transfer Service
+        url: /transfer/v3/api-docs
 
 logging:
   level:
