@@ -11,7 +11,7 @@ spring:
   kafka:
     bootstrap-servers: ${KAFKA_ADDRESS}
     consumer:
-      group-id: transfer-service
+      group-id: transfer-service-group
     listener:
       ack-mode: manual
 
@@ -28,6 +28,10 @@ kafka:
     publish-delay: PT3S
     cleanup-cron: "0 0 3 * * *"
 
+
+jwks:
+  url: ${JWKS_URL}
+
 transfer:
   coefficient:
     economy: 1.0
@@ -40,3 +44,4 @@ transfer:
 
 flight-service:
   url: ${GATEWAY_URL}
+

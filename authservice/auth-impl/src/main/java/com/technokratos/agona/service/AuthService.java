@@ -68,20 +68,20 @@ public class AuthService {
     }
 
     @Transactional
-    public void registerClient(ClientRegisterRequest clientRegisterRequest) throws JsonProcessingException {
+    public void registerClient(ClientRegisterRequest clientRegisterRequest) {
         Account account = register(clientRegisterRequest,Role.CLIENT);
         ClientRequest clientRequest = registerMapper.toClientRequest(clientRegisterRequest);
         clientRequest.setAccountId(account.getAccountId().toString());
         outboxEventService.saveClientRequest(clientRequest);
     }
-//    @Transactional
-//    public void registerCabbie(CabbieRegisterRequest clientRegisterRequest) {
-//        Account account = register(clientRegisterRequest,Role.CLIENT);
-//        CabbieRequest cabbieRequest = new CabbieRequest();
-//        cabbieRequest.setAccountId(account.getAccountId());
-//        //сетить поля таксиста
-//        kafkaTemplate.send("cabbie-registration",cabbieRequest);
-//    }
+
+    @Transactional
+    public void registerCabbie(CabbieRegisterRequest cabbieRegisterRequest) {
+        Account account = register(cabbieRegisterRequest,Role.CABBIE);
+        CabbieRequest cabbieRequest = registerMapper.toCabbieRequest(cabbieRegisterRequest);
+        cabbieRequest.setAccountId(account.getAccountId().toString());
+        outboxEventService.saveCabbieRequest(cabbieRequest);
+    }
 
     @CacheEvict(value = "accounts",key = "#result")
     public UUID logout(RefreshTokenRequest refreshTokenRequest) {
