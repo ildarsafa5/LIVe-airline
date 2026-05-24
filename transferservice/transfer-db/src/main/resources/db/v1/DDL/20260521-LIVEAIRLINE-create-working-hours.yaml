@@ -1,0 +1,56 @@
+databaseChangeLog:
+  - changeSet:
+      id: 01-working-hours
+      author: vanishboo
+      changes:
+        - createTable:
+            tableName: working_hours
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: cabbie_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: day_of_week
+                  type: varchar(10)
+                  constraints:
+                    nullable: false
+                    checkConstraint: "day_of_week IN ('MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY')"
+              - column:
+                  name: start_time
+                  type: time
+                  constraints:
+                    nullable: false
+              - column:
+                  name: end_time
+                  type: time
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMPTZ
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: working_hours
+            baseColumnNames: cabbie_id
+            referencedTableName: cabbie
+            referencedColumnNames: id
+            constraintName: fk_working_hours_cabbie
+
+        - sql:
+            sql: ALTER TABLE working_hours ADD CONSTRAINT chk_working_hours_end_after_start CHECK (end_time > start_time);
+
+        - addUniqueConstraint:
+            tableName: working_hours
+            columnNames: cabbie_id, day_of_week
+            constraintName: uq_working_hours_cabbie_day

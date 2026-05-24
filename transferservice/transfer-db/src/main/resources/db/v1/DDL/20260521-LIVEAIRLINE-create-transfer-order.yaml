@@ -1,0 +1,111 @@
+databaseChangeLog:
+  - changeSet:
+      id: 01-transfer-order
+      author: vanishboo
+      changes:
+        - createTable:
+            tableName: transfer_order
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: client_account_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_email
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cabbie_id
+                  type: uuid
+              - column:
+                  name: car_id
+                  type: uuid
+              - column:
+                  name: city
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: pickup_address
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: dropoff_address
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: car_class
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+                    checkConstraint: "car_class IN ('ECONOMY', 'COMFORT', 'BUSINESS', 'PREMIUM')"
+              - column:
+                  name: scheduled_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: price
+                  type: decimal(10,2)
+                  constraints:
+                    nullable: false
+                    checkConstraint: price > 0
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: PENDING
+                  constraints:
+                    nullable: false
+                    checkConstraint: "status IN ('PENDING','CONFIRMED','IN_PROGRESS','COMPLETED','CANCELLED')"
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: confirmed_at
+                  type: timestamptz
+
+        - addForeignKeyConstraint:
+            baseTableName: transfer_order
+            baseColumnNames: cabbie_id
+            referencedTableName: cabbie
+            referencedColumnNames: id
+            constraintName: fk_transfer_order_cabbie
+
+        - addForeignKeyConstraint:
+            baseTableName: transfer_order
+            baseColumnNames: car_id
+            referencedTableName: car
+            referencedColumnNames: id
+            constraintName: fk_transfer_order_car
+
+        - createIndex:
+            tableName: transfer_order
+            indexName: idx_transfer_order_cabbie_status_scheduled
+            columns:
+              - column:
+                  name: cabbie_id
+              - column:
+                  name: status
+              - column:
+                  name: scheduled_at
+
+        - createIndex:
+            tableName: transfer_order
+            indexName: idx_transfer_order_client_account
+            columns:
+              - column:
+                  name: client_account_id

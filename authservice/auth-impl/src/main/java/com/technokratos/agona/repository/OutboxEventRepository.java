@@ -79,8 +79,4 @@ public class OutboxEventRepository {
                 "limit 100";
         return jdbcTemplate.query(sql, outboxEventRowMapper);
     }
-
-
-
-
 }

@@ -40,6 +40,11 @@ public class FlightController implements FlightApi {
     }
 
     @Override
+    public ResponseEntity<FlightResponse> getById(UUID id) {
+        return ResponseEntity.ok(flightMapper.toResponse(flightService.findById(id)));
+    }
+
+    @Override
     public ResponseEntity<List<FlightSeatResponse>> getSeats(UUID id) {
         return ResponseEntity.ok(
                 flightService.getFlightSeats(id).stream()

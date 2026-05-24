@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - include:
+      file: db/v1/DDL/20260521-LIVEAIRLINE-create-cabbie.yaml
+  - include:
+      file: db/v1/DDL/20260521-LIVEAIRLINE-create-car.yaml
+  - include:
+      file: db/v1/DDL/20260521-LIVEAIRLINE-create-working-hours.yaml
+  - include:
+      file: db/v1/DDL/20260521-LIVEAIRLINE-create-transfer-order.yaml
+  - include:
+      file: db/v1/DDL/20260521-LIVEAIRLINE-create-outbox.yaml
+  - include:
+      file: db/v1/DDL/20260523-LIVEAIRLINE-link-transfer-to-booking.yaml
+  - include:
+      file: db/v1/DDL/20260523-LIVEAIRLINE-add-airport-code-to-transfer-order.yaml

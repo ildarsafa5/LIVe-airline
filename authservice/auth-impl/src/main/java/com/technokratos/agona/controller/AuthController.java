@@ -40,14 +40,14 @@ public class AuthController implements AuthApi {
         return ResponseEntity.ok().build();
     }
 
-    public ResponseEntity<Void> registerClient(ClientRegisterRequest clientRegisterRequest) throws JsonProcessingException {
+    public ResponseEntity<Void> registerClient(ClientRegisterRequest clientRegisterRequest) {
         authService.registerClient(clientRegisterRequest);
         return ResponseEntity.ok().build();
     }
 
-//    public ResponseEntity registerCabbie(@Valid CabbieRegisterRequest cabbieRegisterRequest) {
-//        authService.registerCabbie(cabbieRegisterRequest);
-//        return ResponseEntity.ok().build();
-//    }
+    public ResponseEntity<Void> registerCabbie(CabbieRegisterRequest cabbieRegisterRequest) {
+        authService.registerCabbie(cabbieRegisterRequest);
+        return ResponseEntity.ok().build();
+    }
 
 }

@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: 01-link-transfer-to-booking
+      author: vanishboo
+      changes:
+        - dropColumn:
+            tableName: transfer_order
+            columnName: pickup_address
+
+        - dropColumn:
+            tableName: transfer_order
+            columnName: dropoff_address
+
+        - addColumn:
+            tableName: transfer_order
+            columns:
+              - column:
+                  name: booking_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: direction
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+                    checkConstraint: "direction IN ('TO_AIRPORT','FROM_AIRPORT')"
+              - column:
+                  name: address
+                  type: text
+                  constraints:
+                    nullable: false
+
+        - createIndex:
+            tableName: transfer_order
+            indexName: idx_transfer_order_booking
+            columns:
+              - column:
+                  name: booking_id

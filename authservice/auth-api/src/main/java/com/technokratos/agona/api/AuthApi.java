@@ -1,6 +1,7 @@
 package com.technokratos.agona.api;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.technokratos.agona.dtos.request.CabbieRegisterRequest;
 import com.technokratos.agona.dtos.request.ClientRegisterRequest;
 import com.technokratos.agona.dtos.request.LoginRequest;
 import com.technokratos.agona.dtos.request.RefreshTokenRequest;
@@ -25,9 +26,9 @@ public interface AuthApi {
     ResponseEntity<Void> logout(@Valid @RequestBody RefreshTokenRequest refreshToken);
 
     @PostMapping("/register/client")
-    ResponseEntity<Void> registerClient(@Valid @RequestBody ClientRegisterRequest clientRegisterRequest) throws JsonProcessingException;
+    ResponseEntity<Void> registerClient(@Valid @RequestBody ClientRegisterRequest clientRegisterRequest);
 
-//    @PostMapping("/register/cabbie")
-//    ResponseEntity registerCabbie(@RequestBody CabbieRegisterRequest cabbieRegisterRequest);
+    @PostMapping("/register/cabbie")
+    ResponseEntity<Void> registerCabbie(@Valid @RequestBody CabbieRegisterRequest cabbieRegisterRequest);
 
 }
