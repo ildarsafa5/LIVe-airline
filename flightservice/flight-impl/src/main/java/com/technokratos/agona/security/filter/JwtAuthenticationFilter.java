@@ -38,8 +38,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 path.equals("/swagger-ui.html") ||
                 ("GET".equals(method) && (
                         path.equals("/api/flights/search") ||
-                                path.matches("/api/(flights|bookings|airports)/[^/]+(/seats)?") ||
-                                path.equals("/api/airports")
+                                path.matches("/api/(flights|bookings)/[^/]+(/seats)?")
                 ));
     }
 

@@ -1,0 +1,37 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-accounts
+      author: ildarsafa5
+      changes:
+        - insert:
+            schemaName: public
+            tableName: accounts
+            columns:
+              - column:
+                  name: email
+                  value: admin@mail.ru
+              - column:
+                  name: password
+                  value: $2a$12$40Sh4BnlUZko69yTREYXgOVJVXv9IcN8z0rRSQCxliPpiikLkg.TG
+              - column:
+                  name: role
+                  value: ADMIN
+              - column:
+                  name: created_at
+                  valueComputed: CURRENT_TIMESTAMP
+        - insert:
+            schemaName: public
+            tableName: accounts
+            columns:
+              - column:
+                  name: email
+                  value: scheduler@mail.ru
+              - column:
+                  name: password
+                  value: $2a$12$bSCKvG463D2tYvPrP0.HL.1ACDeKUvUbJRHROi4gpg4O1KfVi6gq.
+              - column:
+                  name: role
+                  value: SCHEDULER
+              - column:
+                  name: created_at
+                  valueComputed: CURRENT_TIMESTAMP

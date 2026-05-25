@@ -31,5 +31,28 @@ services:
       - KAFKA_CLUSTERS_0_NAME=local
       - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=localhost:9092
 
+  redis-cache:
+    image: redis:7.2-alpine
+    container_name: localRedis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: admin123123
+    volumes:
+      - minio_data:/data
+    command: ["server", "/data", "--console-address", ":9001"]
+
 volumes:
+  redis_data:
+  mongodb_data:
+  minio_data:
   kafka_data:

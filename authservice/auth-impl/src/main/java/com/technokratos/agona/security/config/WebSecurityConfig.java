@@ -1,6 +1,7 @@
 package com.technokratos.agona.security.config;
 
 import com.technokratos.agona.security.filter.JwtAuthenticationFilter;
+import com.technokratos.agona.security.service.JwtService;
 import com.technokratos.agona.security.userdetails.JwtUserDetailsService;
 import com.technokratos.agona.security.userdetails.MainUserDetailsService;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,13 +27,13 @@ public class WebSecurityConfig {
 
     private final MainUserDetailsService userDetailsService;
     private final JwtUserDetailsService  jwtUserDetailsService;
-    private final String jwtSecret;
+    private final JwtService jwtService;
 
 
-    public WebSecurityConfig(@Value("${jwt.secret}") String jwtSecret,MainUserDetailsService userDetailsService, JwtUserDetailsService jwtUserDetailsService) {
+    public WebSecurityConfig(MainUserDetailsService userDetailsService, JwtService jwtService,JwtUserDetailsService jwtUserDetailsService) {
         this.userDetailsService = userDetailsService;
         this.jwtUserDetailsService = jwtUserDetailsService;
-        this.jwtSecret = jwtSecret;
+        this.jwtService = jwtService;
     }
 
     @Bean
@@ -81,7 +82,7 @@ public class WebSecurityConfig {
 
     @Bean
     public JwtAuthenticationFilter jwtAuthenticationFilter() {
-        return new JwtAuthenticationFilter(jwtSecret,authenticationManager());
+        return new JwtAuthenticationFilter(jwtService,authenticationManager());
     }
 
     @Bean

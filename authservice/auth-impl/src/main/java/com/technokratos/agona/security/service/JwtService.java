@@ -17,6 +17,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.KeyFactory;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
@@ -55,7 +58,9 @@ public class JwtService {
         this.keyId = keyId;
     }
 
-    private RSAPrivateKey loadPrivateKey(String base64Pem) throws Exception {
+    private RSAPrivateKey loadPrivateKey(String keyPath) throws Exception {
+        Path path = Path.of(keyPath);
+        String base64Pem = Files.readString(path);
         String cleaned = base64Pem
                 .replace("-----BEGIN PRIVATE KEY-----", "")
                 .replace("-----END PRIVATE KEY-----", "")
@@ -67,7 +72,9 @@ public class JwtService {
                 .generatePrivate(new PKCS8EncodedKeySpec(keyBytes));
     }
 
-    private RSAPublicKey loadPublicKey(String base64Pem) throws Exception {
+    private RSAPublicKey loadPublicKey(String keyPath) throws Exception {
+        Path path = Path.of(keyPath);
+        String base64Pem = Files.readString(path);
         String cleaned = base64Pem
                 .replace("-----BEGIN PUBLIC KEY-----", "")
                 .replace("-----END PUBLIC KEY-----", "")

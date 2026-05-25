@@ -60,6 +60,7 @@ public class FlightMapper {
                 .aircraftModel(flight.getAircraft().getModel())
                 .basePriceEconomy(flight.getBasePriceEconomy())
                 .basePriceBusiness(flight.getBasePriceBusiness())
+                .status(flight.getStatus())
                 .build();
     }
 }
