@@ -10,7 +10,6 @@ import com.technokratos.agona.model.DailySummary;
 import com.technokratos.agona.model.WeatherForecast;
 import com.technokratos.agona.repository.CityWeatherRepository;
 import org.springframework.stereotype.Service;
-
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
