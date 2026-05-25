@@ -45,3 +45,8 @@ transfer:
 flight-service:
   url: ${FLIGHT_SERVICE_URL}
 
+logger:
+  level:debug
+  file:true
+  filePath:./logs/user.log
+

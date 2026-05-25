@@ -14,6 +14,6 @@ public class KafkaTopic {
     }
 
     @Bean
-    public NewTopic topic2() {return TopicBuilder.name("cabbbie-registered").build();}
+    public NewTopic topic2() {return TopicBuilder.name("cabbie-registered").build();}
 
 }

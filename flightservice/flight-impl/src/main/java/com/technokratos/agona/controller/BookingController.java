@@ -39,7 +39,6 @@ public class BookingController implements BookingApi {
     }
 
     @Override
-    @PreAuthorize("hasPermission(#id, 'Booking', 'owner')")
     public ResponseEntity<BookingResponse> getById(UUID id) {
         return ResponseEntity.ok(bookingMapper.toResponse(bookingService.getById(id)));
     }
