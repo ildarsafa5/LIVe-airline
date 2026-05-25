@@ -101,10 +101,6 @@ public class TransferService {
                         .formatted(city, request.getCarClass(), pickupTime)
         ));
 
-        if (cabbie.getCar() == null) {
-            throw new NotFoundException("У таксиста не зарегистрирована машина");
-        }
-
         BigDecimal price = cabbie.getPrice().multiply(coefficientFor(request.getCarClass()));
 
         TransferOrder order = TransferOrder.builder()

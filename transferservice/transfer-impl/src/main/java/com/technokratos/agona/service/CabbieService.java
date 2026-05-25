@@ -76,6 +76,7 @@ public class CabbieService {
     public void addCar(UUID accountId, CarRequest carRequest) {
         Cabbie cabbie = findById(accountId);
         Car car = carMapper.toCar(carRequest);
+        car.setCabbie(cabbie);
         car.setCreatedAt(Instant.now());
         cabbie.setCar(car);
     }
