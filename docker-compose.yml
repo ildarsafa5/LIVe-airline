@@ -138,3 +138,10 @@ volumes:
   mongodb_data:
   minio_data:
   kafka_data:
+  notification-db_data:
+  flight-db_data:
+  auth-db_data:
+  user-db_data:
+  transfer-db_data:
+  payment-db_data:
+
