@@ -35,11 +35,17 @@ public interface BookingApi {
 
     @Operation(summary = "Get booking by ID")
     @ApiResponse(responseCode = "200", description = "Booking found")
-    @ApiResponse(responseCode = "401", description = "Not authenticated")
-    @ApiResponse(responseCode = "403", description = "Not the owner of this booking")
     @ApiResponse(responseCode = "404", description = "Booking not found")
     @GetMapping("/{id}")
     ResponseEntity<BookingResponse> getById(@PathVariable UUID id);
+
+    @Operation(summary = "Get account booking by ID")
+    @ApiResponse(responseCode = "200", description = "Booking found")
+    @ApiResponse(responseCode = "401", description = "Not authenticated")
+    @ApiResponse(responseCode = "403", description = "Not the owner of this booking")
+    @ApiResponse(responseCode = "404", description = "Booking not found")
+    @GetMapping("/me/{id}")
+    ResponseEntity<BookingResponse> getMyBooking(@PathVariable UUID id);
 
     @Operation(summary = "Cancel booking", description = "Cancel own booking and trigger refund if it was paid")
     @ApiResponse(responseCode = "200", description = "Booking cancelled")
