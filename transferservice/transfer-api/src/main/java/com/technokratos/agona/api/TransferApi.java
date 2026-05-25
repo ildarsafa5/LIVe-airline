@@ -16,24 +16,25 @@ import java.util.UUID;
 @RequestMapping("/api/transfers")
 public interface TransferApi {
 
-    @Operation(summary = "Create transfer for a booking")
+    @Operation(summary = "Create transfer for a booking", description = "Create a transfer for the current CLIENT bound to an existing confirmed booking. A cabbie is assigned automatically")
     @ApiResponse(responseCode = "201", description = "Transfer created")
     @ApiResponse(responseCode = "400", description = "Invalid request body")
     @ApiResponse(responseCode = "401", description = "Not authenticated")
     @ApiResponse(responseCode = "403", description = "Not a CLIENT")
     @ApiResponse(responseCode = "404", description = "Booking, flight or cabbie's car not found")
-    @ApiResponse(responseCode = "409", description = "Booking not confirmed, time passed, duplicate transfer or no available cabbie")
+    @ApiResponse(responseCode = "409", description = "Booking not confirmed, time already passed, duplicate transfer for this direction or no available cabbie")
+    @ApiResponse(responseCode = "503", description = "Flight service unavailable")
     @PostMapping
     ResponseEntity<TransferResponse> create(@RequestBody @Valid TransferCreateRequest request);
 
-    @Operation(summary = "Get my transfers")
+    @Operation(summary = "Get my transfers", description = "Return all transfers of the current CLIENT")
     @ApiResponse(responseCode = "200", description = "List of transfers for current user")
     @ApiResponse(responseCode = "401", description = "Not authenticated")
     @ApiResponse(responseCode = "403", description = "Not a CLIENT")
     @GetMapping
     ResponseEntity<List<TransferResponse>> getMy();
 
-    @Operation(summary = "Cancel transfer")
+    @Operation(summary = "Cancel transfer", description = "Cancel own transfer. If it was paid, a refund is requested from the payment service")
     @ApiResponse(responseCode = "200", description = "Transfer cancelled")
     @ApiResponse(responseCode = "401", description = "Not authenticated")
     @ApiResponse(responseCode = "403", description = "Not a CLIENT or not the owner of this transfer")

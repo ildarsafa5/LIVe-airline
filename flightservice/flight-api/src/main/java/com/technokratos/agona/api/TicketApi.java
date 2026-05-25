@@ -15,18 +15,23 @@ import java.util.UUID;
 @RequestMapping("/api/tickets")
 public interface TicketApi {
 
-    @Operation(summary = "Select seat for ticket")
+    @Operation(summary = "Select seat for ticket", description = "Pick a seat on the flight for the ticket. Allowed only to the ticket's owner while the booking is modifiable")
     @ApiResponse(responseCode = "200", description = "Seat selected")
+    @ApiResponse(responseCode = "400", description = "Invalid request body")
+    @ApiResponse(responseCode = "401", description = "Not authenticated")
+    @ApiResponse(responseCode = "403", description = "Not the owner of this ticket")
     @ApiResponse(responseCode = "404", description = "Ticket or seat not found")
-    @ApiResponse(responseCode = "409", description = "Seat unavailable or wrong class / booking not modifiable")
+    @ApiResponse(responseCode = "409", description = "Seat unavailable, wrong seat class or booking is not modifiable")
     @PostMapping("/{ticketId}/seat")
     ResponseEntity<TicketResponse> selectSeat(@PathVariable UUID ticketId,
-                                               @RequestBody @Valid SeatSelectionRequest request);
+                                              @RequestBody @Valid SeatSelectionRequest request);
 
-    @Operation(summary = "Deselect seat for ticket")
+    @Operation(summary = "Deselect seat for ticket", description = "Release the seat currently picked for the ticket")
     @ApiResponse(responseCode = "200", description = "Seat deselected")
+    @ApiResponse(responseCode = "401", description = "Not authenticated")
+    @ApiResponse(responseCode = "403", description = "Not the owner of this ticket")
     @ApiResponse(responseCode = "404", description = "Ticket not found")
-    @ApiResponse(responseCode = "409", description = "Booking not modifiable")
+    @ApiResponse(responseCode = "409", description = "Booking is not modifiable")
     @DeleteMapping("/{ticketId}/seat")
     ResponseEntity<TicketResponse> deselectSeat(@PathVariable UUID ticketId);
 }

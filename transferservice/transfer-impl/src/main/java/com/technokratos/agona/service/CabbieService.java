@@ -37,7 +37,7 @@ public class CabbieService {
         if (cabbieRequest.getAccountId() == null) {
             throw new IllegalArgumentException("Account ID is required");
         }
-        if (cabbieRepository.findById(UUID.fromString(cabbieRequest.getAccountId())) != null) {
+        if (cabbieRepository.findById(UUID.fromString(cabbieRequest.getAccountId())).isPresent()) {
             throw new IllegalArgumentException("Account ID is already exists");
         }
         Cabbie cabbie = cabbieMapper.toCabbie(cabbieRequest);

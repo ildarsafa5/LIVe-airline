@@ -43,7 +43,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String jwtToken = HttpUtil.getToken(header);
             JwtUtil.validateToken(jwtToken,publicKey);
             AccountResponse accountResponse = JwtUtil.extractUser(jwtToken,publicKey);
-            PreAuthenticatedAuthenticationToken authentication = new PreAuthenticatedAuthenticationToken(accountResponse,null);
+            PreAuthenticatedAuthenticationToken authentication = new PreAuthenticatedAuthenticationToken(accountResponse, jwtToken);
             SecurityContextHolder.getContext().setAuthentication(authenticationManager.authenticate(authentication));
             filterChain.doFilter(request, response);
         } catch (Exception e) {

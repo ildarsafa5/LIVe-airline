@@ -27,6 +27,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final List<String> publicPaths = List.of("/.well-known/jwks.json",
             "/auth/login",
             "/auth/register/client",
+            "/auth/register/cabbie",
             "/auth/refresh","/swagger-ui", "/v3/api-docs", "/swagger-ui.html","/error");
 
     public JwtAuthenticationFilter(JwtService jwtService,AuthenticationManager authenticationManager) {

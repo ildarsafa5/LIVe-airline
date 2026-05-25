@@ -18,23 +18,31 @@ public interface AircraftApi {
 
     @Operation(summary = "Get all aircrafts")
     @ApiResponse(responseCode = "200", description = "List of aircrafts")
+    @ApiResponse(responseCode = "401", description = "Not authenticated")
     @GetMapping
     ResponseEntity<List<AircraftResponse>> getAll();
 
     @Operation(summary = "Get aircraft by ID")
     @ApiResponse(responseCode = "200", description = "Aircraft found")
+    @ApiResponse(responseCode = "401", description = "Not authenticated")
     @ApiResponse(responseCode = "404", description = "Aircraft not found")
     @GetMapping("/{id}")
     ResponseEntity<AircraftResponse> getById(@PathVariable UUID id);
 
-    @Operation(summary = "Create aircraft")
+    @Operation(summary = "Create aircraft", description = "ADMIN only")
     @ApiResponse(responseCode = "201", description = "Aircraft created")
+    @ApiResponse(responseCode = "400", description = "Invalid request body")
+    @ApiResponse(responseCode = "401", description = "Not authenticated")
+    @ApiResponse(responseCode = "403", description = "Not an ADMIN")
     @PostMapping
     ResponseEntity<AircraftResponse> create(@RequestBody @Valid AircraftRequest request);
 
-    @Operation(summary = "Delete aircraft")
+    @Operation(summary = "Delete aircraft", description = "ADMIN only")
     @ApiResponse(responseCode = "204", description = "Aircraft deleted")
+    @ApiResponse(responseCode = "401", description = "Not authenticated")
+    @ApiResponse(responseCode = "403", description = "Not an ADMIN")
     @ApiResponse(responseCode = "404", description = "Aircraft not found")
+    @ApiResponse(responseCode = "409", description = "Aircraft is referenced by flights and cannot be deleted")
     @DeleteMapping("/{id}")
     ResponseEntity<Void> delete(@PathVariable UUID id);
 }
