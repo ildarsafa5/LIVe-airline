@@ -81,4 +81,28 @@ public class NotificationService {
             inboxEventService.save(event.getMessageId());
         }
     }
+
+    public void sendTransferCancelled(TransferCancelledEvent event) {
+        if (inboxEventService.findByMessageId(event.getMessageId())==null) {
+            String html = templateService.buildTransferCancelled(event);
+            sendHtmlEmail(event.getEmail(),"Трансфер отменён", html);
+            inboxEventService.save(event.getMessageId());
+        }
+    }
+
+    public void sendTransferConfirmed(TransferConfirmedEvent event) {
+        if (inboxEventService.findByMessageId(event.getMessageId())==null) {
+            String html = templateService.buildTransferConfirmed(event);
+            sendHtmlEmail(event.getEmail(),"Трансфер создан", html);
+            inboxEventService.save(event.getMessageId());
+        }
+    }
+
+    public void sendTransferRescheduled(TransferRescheduledEvent event) {
+        if (inboxEventService.findByMessageId(event.getMessageId())==null) {
+            String html = templateService.buildTransferRescheduled(event);
+            sendHtmlEmail(event.getEmail(),"Трансфер изменён",html);
+            inboxEventService.save(event.getMessageId());
+        }
+    }
 }

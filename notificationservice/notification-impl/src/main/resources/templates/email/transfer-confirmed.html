@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Трансфер подтверждён</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #F4F6FA;
+            padding: 40px 20px;
+        }
+        .mail-container {
+            max-width: 580px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.04);
+        }
+        .mail-header {
+            padding: 28px 32px 20px 32px;
+            border-bottom: 1px solid #EAEDF2;
+        }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-text {
+            font-size: 18px;
+            font-weight: 500;
+            color: #1A2C3E;
+            letter-spacing: -0.2px;
+        }
+        .badge-confirmed {
+            font-size: 12px;
+            font-weight: 500;
+            color: #1B4F2E;
+            background: #E8F3E8;
+            padding: 4px 14px;
+            border-radius: 40px;
+        }
+        .mail-content {
+            padding: 28px 32px 32px 32px;
+        }
+        .title {
+            font-size: 26px;
+            font-weight: 500;
+            color: #1A2C3E;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: #5F6C80;
+            margin-bottom: 28px;
+            border-left: 3px solid #1B4F2E;
+            padding-left: 14px;
+        }
+        .info-card {
+            background: #F8F9FC;
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 28px;
+            border: 1px solid #EAEDF2;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #EAEDF2;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .info-label {
+            font-size: 12px;
+            color: #8A99B0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .info-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1A2C3E;
+            text-align: right;
+        }
+        .info-value.price {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1B4F2E;
+        }
+        .driver-section {
+            background: #F8F9FC;
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 28px;
+            border: 1px solid #EAEDF2;
+        }
+        .driver-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1A2C3E;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #EAEDF2;
+        }
+        .driver-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .driver-label {
+            font-size: 12px;
+            color: #8A99B0;
+        }
+        .driver-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1A2C3E;
+        }
+        .driver-value.car {
+            font-weight: 600;
+            color: #1B4F2E;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .action-button {
+            display: inline-block;
+            background: #1B4F2E;
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: background 0.2s ease;
+        }
+        .action-button.secondary {
+            background: #1A2C3E;
+        }
+        .footer {
+            background: #F8F9FC;
+            padding: 20px 32px;
+            border-top: 1px solid #EAEDF2;
+            font-size: 11px;
+            color: #8A99B0;
+            text-align: center;
+        }
+        .green-link {
+            color: #1B4F2E;
+            text-decoration: none;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<div class="mail-container">
+    <div class="mail-header">
+        <div class="header-row">
+            <div class="logo-area">
+                <div class="logo-text">LIVe Airline</div>
+            </div>
+            <div class="badge-confirmed">трансфер подтверждён</div>
+        </div>
+    </div>
+
+    <div class="mail-content">
+        <div class="title">Трансфер оформлен</div>
+        <div class="subtitle">Уважаемый пассажир, ваш трансфер подтверждён.</div>
+
+        <div class="info-card">
+            <div class="info-row">
+                <span class="info-label">Направление</span>
+                <span class="info-value" th:text="${direction}">в аэропорт</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Адрес подачи</span>
+                <span class="info-value" th:text="${address}">ул. Тверская, д. 7</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Город</span>
+                <span class="info-value" th:text="${city}">Москва</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Аэропорт</span>
+                <span class="info-value" th:text="${airportCode}">SVO</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Дата и время</span>
+                <span class="info-value" th:text="${scheduledAt}">25.05.2026 14:30</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Класс автомобиля</span>
+                <span class="info-value" th:text="${carClass}">Комфорт</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Стоимость</span>
+                <span class="info-value price" th:text="${price}">1 500 ₽</span>
+            </div>
+        </div>
+
+        <div class="driver-section">
+            <div class="driver-title">Информация о водителе и автомобиле</div>
+            <div class="driver-detail">
+                <span class="driver-label">Водитель</span>
+                <span class="driver-value" th:text="${cabbieFullName}">Иван Иванов</span>
+            </div>
+            <div class="driver-detail">
+                <span class="driver-label">Телефон</span>
+                <span class="driver-value" th:text="${cabbiePhone}">+7 900 123-45-67</span>
+            </div>
+            <div class="driver-detail">
+                <span class="driver-label">Автомобиль</span>
+                <span class="driver-value car" th:text="${carModel}">Toyota Camry</span>
+            </div>
+            <div class="driver-detail">
+                <span class="driver-label">Гос. номер</span>
+                <span class="driver-value" th:text="${plateNumber}">А123ВС77</span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a th:href="${transferUrl}" class="action-button">Детали трансфера</a>
+            <a th:href="${bookingUrl}" class="action-button secondary">Бронирование</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <span th:text="'Трансфер ' + ${transferId}"></span> ·
+        <a href="https://live-airline.ru" class="green-link">live-airline.ru</a> ·
+        поддержка 24/7
+    </div>
+</div>
+</body>
+</html>

@@ -15,9 +15,12 @@ import java.util.Map;
 public class KafkaConsumerConfig {
 
     private final String bootstrapAddress;
+    private final String groupId;
 
-    public KafkaConsumerConfig(@Value("${spring.kafka.bootstrap-servers}") String bootstrapAddress) {
+    public KafkaConsumerConfig(@Value("${spring.kafka.consumer.group-id}") String groupId,
+                               @Value("${spring.kafka.bootstrap-servers}") String bootstrapAddress) {
         this.bootstrapAddress = bootstrapAddress;
+        this.groupId = groupId;
     }
 
     @Bean
@@ -27,6 +30,7 @@ public class KafkaConsumerConfig {
                 bootstrapAddress);
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,
                 StringDeserializer.class);
+        props.put(ConsumerConfig.GROUP_ID_CONFIG,groupId);
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         return new DefaultKafkaConsumerFactory<>(props);
     }

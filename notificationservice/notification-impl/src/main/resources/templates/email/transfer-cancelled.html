@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Трансфер отменён</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #F4F6FA;
+            padding: 40px 20px;
+        }
+        .mail-container {
+            max-width: 580px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.04);
+        }
+        .mail-header {
+            padding: 28px 32px 20px 32px;
+            border-bottom: 1px solid #EAEDF2;
+        }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-text {
+            font-size: 18px;
+            font-weight: 500;
+            color: #1A2C3E;
+            letter-spacing: -0.2px;
+        }
+        .badge-cancelled {
+            font-size: 12px;
+            font-weight: 500;
+            color: #A03D3D;
+            background: #FEF2F2;
+            padding: 4px 14px;
+            border-radius: 40px;
+        }
+        .mail-content {
+            padding: 28px 32px 32px 32px;
+        }
+        .title {
+            font-size: 26px;
+            font-weight: 500;
+            color: #1A2C3E;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: #5F6C80;
+            margin-bottom: 28px;
+            border-left: 3px solid #A03D3D;
+            padding-left: 14px;
+        }
+        .info-card {
+            background: #F8F9FC;
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 28px;
+            border: 1px solid #EAEDF2;
+            text-align: center;
+        }
+        .info-card p {
+            margin: 8px 0;
+            font-size: 14px;
+            color: #5F6C80;
+        }
+        .info-card .ids {
+            font-family: monospace;
+            font-size: 13px;
+            color: #1A2C3E;
+            background: #F0F2F5;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .action-button {
+            display: inline-block;
+            background: #1B4F2E;
+            color: white;
+            text-decoration: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: background 0.2s ease;
+        }
+        .action-button.secondary {
+            background: #1A2C3E;
+        }
+        .footer {
+            background: #F8F9FC;
+            padding: 20px 32px;
+            border-top: 1px solid #EAEDF2;
+            font-size: 11px;
+            color: #8A99B0;
+            text-align: center;
+        }
+        .green-link {
+            color: #1B4F2E;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .refund-note {
+            background: #FEF2F2;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 28px;
+            text-align: center;
+            font-size: 13px;
+            color: #A03D3D;
+        }
+    </style>
+</head>
+<body>
+<div class="mail-container">
+    <div class="mail-header">
+        <div class="header-row">
+            <div class="logo-area">
+                <div class="logo-text">LIVe Airline</div>
+            </div>
+            <div class="badge-cancelled">отменён</div>
+        </div>
+    </div>
+
+    <div class="mail-content">
+        <div class="title">Трансфер отменён</div>
+        <div class="subtitle">Уважаемый пассажир, ваш трансфер был отменён.</div>
+
+        <div class="info-card">
+            <p>Трансфер <span class="ids" th:text="${transferIdShort}">transfer-12345678</span></p>
+            <p>Бронирование <span class="ids" th:text="${bookingIdShort}">booking-12345678</span></p>
+        </div>
+
+        <div class="refund-note">
+            Возврат средств будет выполнен автоматически в течение 5-7 рабочих дней.
+        </div>
+
+        <div class="action-buttons">
+            <a th:href="${transferUrl}" class="action-button secondary">Детали трансфера</a>
+            <a th:href="${bookingUrl}" class="action-button secondary">Бронирование</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <span th:text="'Трансфер ' + ${transferIdShort}"></span> ·
+        <span th:text="'Бронирование ' + ${bookingIdShort}"></span> ·
+        <a href="https://live-airline.ru" class="green-link">live-airline.ru</a> ·
+        поддержка 24/7
+    </div>
+</div>
+</body>
+</html>
