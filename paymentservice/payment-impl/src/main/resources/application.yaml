@@ -28,3 +28,10 @@ kafka:
   outbox:
     publish-delay: PT3S
     cleanup-cron: "0 0 3 * * *"
+
+logger:
+  level: debug
+  file: true
+  filePath: ./logs/payment.log
+
+

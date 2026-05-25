@@ -10,6 +10,8 @@ import com.technokratos.agona.model.WorkingHours;
 import com.technokratos.agona.repository.WorkingHoursRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -44,7 +46,10 @@ public class WorkingHoursService {
         if (workingHoursRequest.getStartTime().isAfter(workingHoursRequest.getEndTime())) {
             throw new ValidationException("Start time is after end time");
         }
-        workingHours.add(workingHoursMapper.toWorkingHours(workingHoursRequest));
+        WorkingHours workingHours1 = workingHoursMapper.toWorkingHours(workingHoursRequest);
+        workingHours1.setCabbie(cabbie);
+        workingHours1.setCreatedAt(Instant.now());
+        workingHours.add(workingHours1);
         cabbie.setWorkingHours(workingHours);
     }
 

@@ -46,6 +46,13 @@ spring:
               filters:
                 - RewritePath=/weather/v3/api-docs, /v3/api-docs
 
+            - id: transfer-swagger
+              uri: ${TRANSFER_SERVICE_URL:http://localhost:8086}
+              predicates:
+                - Path=/transfer/v3/api-docs
+              filters:
+                - RewritePath=/transfer/v3/api-docs, /v3/api-docs
+
             - id: auth-service
               uri: ${AUTH_SERVICE_URL:http://localhost:8081}
               predicates:
@@ -139,6 +146,7 @@ springdoc:
 
       - name: Weather Service
         url: /weather/v3/api-docs
+
       - name: Transfer Service
         url: /transfer/v3/api-docs
 

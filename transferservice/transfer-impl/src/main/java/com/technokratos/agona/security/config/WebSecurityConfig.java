@@ -40,7 +40,7 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(weather -> weather
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers("/api/cabbie").hasRole("CABBIE")
+                        .requestMatchers("/api/cabbie/**").hasRole("CABBIE")
                         .requestMatchers("/api/transfers/**").authenticated()
                 )
                 .formLogin(form -> form.disable())

@@ -28,29 +28,29 @@ public class CabbieController implements CabbieApi {
     }
 
     public ResponseEntity<CabbieResponse> update(@RequestBody CabbieRequest cabbieRequest) {
-        AccountUserDetails userDetails = (AccountUserDetails) SecurityContextHolder.getContext().getAuthentication();
+        AccountUserDetails userDetails = (AccountUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         return ResponseEntity.ok(cabbieService.update(UUID.fromString(userDetails.getUsername()),cabbieRequest));
     }
 
     public ResponseEntity<CabbieResponse> getMe(){
-        AccountUserDetails userDetails = (AccountUserDetails) SecurityContextHolder.getContext().getAuthentication();
+        AccountUserDetails userDetails = (AccountUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         return ResponseEntity.ok(cabbieService.findByIdWithCar(UUID.fromString(userDetails.getUsername())));
     }
 
     public ResponseEntity<Void> addCar(@RequestBody CarRequest carRequest) {
-        AccountUserDetails userDetails = (AccountUserDetails) SecurityContextHolder.getContext().getAuthentication();
+        AccountUserDetails userDetails = (AccountUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         cabbieService.addCar(UUID.fromString(userDetails.getUsername()),carRequest);
         return ResponseEntity.ok().build();
     }
 
     public ResponseEntity<Void> deleteMyCar() {
-        AccountUserDetails userDetails = (AccountUserDetails) SecurityContextHolder.getContext().getAuthentication();
+        AccountUserDetails userDetails = (AccountUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         cabbieService.deleteCar(UUID.fromString(userDetails.getUsername()));
         return ResponseEntity.ok().build();
     }
 
     public ResponseEntity<Void> addWorkingHours(@RequestBody WorkingHoursRequest workingHoursRequest) {
-        AccountUserDetails userDetails = (AccountUserDetails) SecurityContextHolder.getContext().getAuthentication();
+        AccountUserDetails userDetails = (AccountUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         workingHoursService.addWorkingHours(UUID.fromString(userDetails.getUsername()),workingHoursRequest);
         return ResponseEntity.ok().build();
     }
@@ -61,7 +61,7 @@ public class CabbieController implements CabbieApi {
     }
 
     public ResponseEntity<List<WorkingHoursResponse>> getMyWorkingHours() {
-        AccountUserDetails userDetails = (AccountUserDetails) SecurityContextHolder.getContext().getAuthentication();
+        AccountUserDetails userDetails = (AccountUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         return ResponseEntity.ok(workingHoursService.getWorkingHoursByCabbieId(UUID.fromString(userDetails.getUsername())));
     }
 
