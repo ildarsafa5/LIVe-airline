@@ -38,7 +38,7 @@ public class WeatherService {
                 if (d.getDate().equals(date)) {
                     WeatherResponse weatherResponse = dailySummaryMapper.toWeatherResponse(d);
                     weatherResponse.setUpdatedAt(weatherForecast.getUpdatedAt());
-                    return dailySummaryMapper.toWeatherResponse(d);
+                    return weatherResponse;
                 }
             }
         }
