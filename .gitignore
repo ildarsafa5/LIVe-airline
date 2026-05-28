@@ -3,6 +3,9 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 *.env
+private.pem
+public.pem
+frontend/**
 ### IntelliJ IDEA ###
 .idea
 .idea/modules.xml
