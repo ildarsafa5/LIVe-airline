@@ -1,0 +1,56 @@
+databaseChangeLog:
+  - changeSet:
+      id: 01-booking
+      author: vanishboo
+      changes:
+        - createTable:
+            tableName: booking
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_email
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: PENDING
+                  constraints:
+                    nullable: false
+                    checkConstraint: "status IN ('PENDING', 'CONFIRMED', 'CANCELLED', 'EXPIRED')"
+              - column:
+                  name: total_price
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+                    checkConstraint: total_price >= 0
+              - column:
+                  name: expires_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+
+        - sql:
+            sql: ALTER TABLE booking ADD CONSTRAINT chk_booking_expires_after_created CHECK (expires_at > created_at);
+
+        - createIndex:
+            tableName: booking
+            indexName: idx_booking_status_expires
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: expires_at

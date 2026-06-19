@@ -1,0 +1,155 @@
+server:
+  port: 8080
+
+spring:
+  data:
+    redis:
+      url: ${REDIS_URL}
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: auth-swagger
+              uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/auth/v3/api-docs
+              filters:
+                - RewritePath=/auth/v3/api-docs, /v3/api-docs
+
+            - id: user-swagger
+              uri: ${USER_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/user/v3/api-docs
+              filters:
+                - RewritePath=/user/v3/api-docs, /v3/api-docs
+
+            - id: flight-swagger
+              uri: ${FLIGHT_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/flight/v3/api-docs
+              filters:
+                - RewritePath=/flight/v3/api-docs, /v3/api-docs
+
+            - id: payment-swagger
+              uri: ${PAYMENT_SERVICE_URL:http://localhost:8085}
+              predicates:
+                - Path=/payment/v3/api-docs
+              filters:
+                - RewritePath=/payment/v3/api-docs, /v3/api-docs
+
+            - id: weather-swagger
+              uri: ${WEATHER_SERVICE_URL:http://localhost:8086}
+              predicates:
+                - Path=/weather/v3/api-docs
+              filters:
+                - RewritePath=/weather/v3/api-docs, /v3/api-docs
+
+            - id: transfer-swagger
+              uri: ${TRANSFER_SERVICE_URL:http://localhost:8086}
+              predicates:
+                - Path=/transfer/v3/api-docs
+              filters:
+                - RewritePath=/transfer/v3/api-docs, /v3/api-docs
+
+            - id: auth-service
+              uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/auth/**,/api/account/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 10
+                    redis-rate-limiter.burstCapacity: 20
+
+            - id: block-get-client
+              uri: no://op
+              predicates:
+                - Path=/api/client/{accountId}
+                - Method=GET
+              filters:
+                - SetStatus=403
+
+            - id: user-service
+              uri: ${USER_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/client/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 10
+                    redis-rate-limiter.burstCapacity: 20
+
+            - id: flight-service
+              uri: ${FLIGHT_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/aircrafts/**,/api/airports/**,/api/bookings/**,/api/flights/**,/api/tickets/**,/api/users/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 10
+                    redis-rate-limiter.burstCapacity: 20
+
+            - id: payment-service
+              uri: ${PAYMENT_SERVICE_URL:http://localhost:8085}
+              predicates:
+                - Path=/api/payments/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 10
+                    redis-rate-limiter.burstCapacity: 20
+
+            - id: weather-service
+              uri: ${WEATHER_SERVICE_URL:http://localhost:8086}
+              predicates:
+                - Path=/api/weather/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 10
+                    redis-rate-limiter.burstCapacity: 20
+            - id: transfer-service
+              uri: ${TRANSFER_SERVICE_URL:http://localhost:8087}
+              predicates:
+                - Path=/api/cabbie/**,/api/transfers/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 10
+                    redis-rate-limiter.burstCapacity: 20
+
+springdoc:
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+    urls:
+      - name: Auth Service
+        url: /auth/v3/api-docs
+
+      - name: User Service
+        url: /user/v3/api-docs
+
+      - name: Flight Service
+        url: /flight/v3/api-docs
+
+      - name: Payment Service
+        url: /payment/v3/api-docs
+
+      - name: Weather Service
+        url: /weather/v3/api-docs
+
+      - name: Transfer Service
+        url: /transfer/v3/api-docs
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG

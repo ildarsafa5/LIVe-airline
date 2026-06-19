@@ -1,0 +1,41 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_passports_table
+      author: ildarsafa5
+      changes:
+        - createTable:
+            tableName: passports
+            columns:
+              - column:
+                  name: passport_id
+                  type: UUID
+                  defaultValueComputed: "gen_random_uuid()"
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: series
+                  type: VARCHAR(4)
+                  constraints:
+                    nullable: false
+                    checkConstraint: series ~ '^[0-9]{4}$'
+              - column:
+                  name: number
+                  type: VARCHAR(6)
+                  constraints:
+                    nullable: false
+                    checkConstraint: number ~ '^[0-9]{6}$'
+              - column:
+                  name: date_of_issue
+                  type: DATE
+                  constraints:
+                    nullable: false
+                    checkConstraint: date_of_issue <= CURRENT_DATE
+              - column:
+                  name: created_at
+                  type: TIMESTAMPTZ
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMPTZ

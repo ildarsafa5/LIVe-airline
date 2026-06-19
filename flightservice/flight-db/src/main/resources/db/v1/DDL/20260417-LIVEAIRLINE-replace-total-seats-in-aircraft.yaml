@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: 09-aircraft-replace-total-seats
+      author: vanishboo
+      changes:
+        - dropColumn:
+            tableName: aircraft
+            columnName: total_seats
+        - addColumn:
+            tableName: aircraft
+            columns:
+              - column:
+                  name: economy_seats
+                  type: int
+                  constraints:
+                    nullable: false
+                    checkConstraint: economy_seats > 0
+              - column:
+                  name: business_seats
+                  type: int
+                  constraints:
+                    nullable: false
+                    checkConstraint: business_seats > 0

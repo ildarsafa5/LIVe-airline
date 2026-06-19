@@ -1,0 +1,58 @@
+server:
+  port: 8083
+spring:
+  liquibase:
+    change-log: classpath:db/databasechangelog-master.yaml
+  datasource:
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    url: ${DB_FLIGHT_URL}
+  data:
+    redis:
+      url: ${REDIS_URL}
+  kafka:
+    bootstrap-servers: ${KAFKA_ADDRESS}
+    consumer:
+      group-id: flight-service
+    listener:
+      ack-mode: manual
+  cache:
+    type: redis
+
+kafka:
+  topics:
+    airport-created: airport-created
+    booking-created: booking-created
+    booking-cancelled: booking-cancelled
+    booking-confirmed: booking-confirmed
+    flight-cancelled: flight-cancelled
+    flight-rescheduled: flight-rescheduled
+    payment-succeeded: payment-succeeded
+    flight-reminder: flight-reminder
+    boarding-pass-generation: boarding-pass-generation
+    payment-refund: payment-refund
+  outbox:
+    publish-delay: PT3S
+    cleanup-cron: "0 0 3 * * *"
+
+jwks:
+  url: ${JWKS_URL}
+minio:
+  url: ${MINIO_URL}
+  access-key: ${MINIO_ACCESS_KEY}
+  secret-key: ${MINIO_SECRET_KEY}
+  bucket: ${MINIO_BUCKET}
+
+booking:
+  pending-ttl: PT15M
+  expiration:
+    delay: PT1M
+  reminder-cron: "0 0 6 * * *"
+
+user-service:
+  url: ${USER_SERVICE_URL}
+
+logger:
+  level: debug
+  file: true
+  filePath: ./logs/flight.log

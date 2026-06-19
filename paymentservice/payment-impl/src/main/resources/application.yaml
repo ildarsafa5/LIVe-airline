@@ -1,0 +1,37 @@
+server:
+  port: 8085
+
+spring:
+  liquibase:
+    change-log: classpath:db/databasechangelog-master.yaml
+
+  datasource:
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    url: ${DB_PAYMENT_URL}
+
+  kafka:
+    bootstrap-servers: ${KAFKA_ADDRESS}
+    consumer:
+      group-id: payment-service
+    listener:
+      ack-mode: manual
+
+yookassa:
+  url: ${YOUKASSA_URL}
+  shop-id: ${YOUKASSA_SHOP_ID}
+  secret-key: ${YOUKASSA_SECRET_KEY}
+kafka:
+  topics:
+    payment-succeeded: payment-succeeded
+    payment-refund: payment-refund
+  outbox:
+    publish-delay: PT3S
+    cleanup-cron: "0 0 3 * * *"
+
+logger:
+  level: debug
+  file: true
+  filePath: ./logs/payment.log
+
+

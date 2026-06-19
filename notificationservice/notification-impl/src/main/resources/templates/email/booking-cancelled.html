@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Бронирование отменено</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #F4F6FA; padding: 40px 20px; }
+        .mail-container { max-width: 580px; margin: 0 auto; background: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 24px rgba(0,0,0,0.04); }
+        .mail-header { padding: 28px 32px 20px 32px; border-bottom: 1px solid #EAEDF2; }
+        .header-row { display: flex; justify-content: space-between; align-items: center; }
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-placeholder { width: 40px; height: 40px; background: #1B4F2E; border-radius: 8px; }
+        .logo-text { font-size: 18px; font-weight: 500; color: #1A2C3E; }
+        .badge-cancelled { font-size: 12px; font-weight: 500; color: #A03D3D; background: #FEF2F2; padding: 4px 14px; border-radius: 40px; }
+        .mail-content { padding: 28px 32px 32px 32px; }
+        .title { font-size: 26px; font-weight: 500; color: #1A2C3E; margin-bottom: 8px; }
+        .subtitle { font-size: 14px; color: #5F6C80; margin-bottom: 28px; border-left: 3px solid #A03D3D; padding-left: 14px; }
+        .flight-card { background: #F8F9FC; border-radius: 20px; padding: 24px; margin-bottom: 28px; border: 1px solid #EAEDF2; }
+        .flight-number { font-size: 20px; font-weight: 600; color: #1A2C3E; margin-bottom: 20px; }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 12px; }
+        .info-label { font-size: 12px; color: #8A99B0; }
+        .info-value { font-size: 14px; font-weight: 500; color: #1A2C3E; }
+        .refund-note { background: #FEF2F2; border-radius: 12px; padding: 16px; margin: 20px 0; text-align: center; font-size: 13px; color: #A03D3D; }
+        .action-button { display: inline-block; background: #1A2C3E; color: white; text-decoration: none; padding: 12px 28px; border-radius: 40px; font-weight: 500; font-size: 14px; margin-top: 8px; }
+        .footer { background: #F8F9FC; padding: 20px 32px; border-top: 1px solid #EAEDF2; font-size: 11px; color: #8A99B0; text-align: center; }
+        .green-link { color: #1B4F2E; text-decoration: none; font-weight: 500; }
+    </style>
+</head>
+<body>
+<div class="mail-container">
+    <div class="mail-header">
+        <div class="header-row">
+            <div class="logo-area">
+                <div class="logo-text">LIVe Airline</div>
+            </div>
+            <div class="badge-cancelled">отменено</div>
+        </div>
+    </div>
+
+    <div class="mail-content">
+        <div class="title">Бронирование отменено</div>
+        <div class="subtitle">Уважаемый пассажир, ваше бронирование отменено.</div>
+
+        <div class="flight-card">
+            <div class="flight-number" th:text="${flightNumber}">LV 4307</div>
+            <div class="info-row">
+                <span class="info-label">Маршрут</span>
+                <span class="info-value" th:text="${departureCity} + ' → ' + ${arrivalCity}">Москва → Сочи</span>
+            </div>
+        </div>
+
+        <div class="refund-note">
+            Возврат средств инициирован автоматически. Деньги поступят в течение 5–7 рабочих дней.
+        </div>
+
+        <div style="text-align: center;">
+            <a th:href="${bookingUrl}" class="action-button">Перейти к бронированию</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <span th:text="'Бронирование ' + ${bookingIdShort}"></span> · <a href="#" class="green-link">live-airline.ru</a> · поддержка 24/7
+    </div>
+</div>
+</body>
+</html>

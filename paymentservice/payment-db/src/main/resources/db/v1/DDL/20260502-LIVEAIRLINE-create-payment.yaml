@@ -1,0 +1,54 @@
+databaseChangeLog:
+  - changeSet:
+      id: 01-create-payment
+      author: vanishboo
+      changes:
+        - createTable:
+            tableName: payment
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: yookassa_payment_id
+                  type: varchar(50)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: order_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: order_type
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount
+                  type: decimal(12, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: paid_at
+                  type: timestamptz
+                  constraints:
+                    nullable: true
+        - sql:
+            sql: |
+              CREATE INDEX idx_payment_order_id ON payment (order_id);
+            rollback: DROP INDEX IF EXISTS idx_payment_order_id;

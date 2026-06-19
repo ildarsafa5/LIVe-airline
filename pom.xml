@@ -7,6 +7,19 @@
     <groupId>com.technokratos.agona</groupId>
     <artifactId>LIVe-airline</artifactId>
     <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>notificationservice</module>
+        <module>userservice</module>
+        <module>authservice</module>
+        <module>flightservice</module>
+        <module>weatherservice</module>
+        <module>paymentservice</module>
+        <module>gateway</module>
+        <module>logger</module>
+        <module>transferservice</module>
+    </modules>
 
     <parent>
         <groupId>org.springframework.boot</groupId>
@@ -15,6 +28,13 @@
         <relativePath/>
     </parent>
 
+    <dependencies>
+        <dependency>
+            <groupId>com.technokratos.agona</groupId>
+            <artifactId>live-airline-common-library</artifactId>
+            <version>1.4.6</version>
+        </dependency>
+    </dependencies>
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>

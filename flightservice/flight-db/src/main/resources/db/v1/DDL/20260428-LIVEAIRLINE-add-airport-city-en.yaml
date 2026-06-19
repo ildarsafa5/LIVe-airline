@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 03-airport-add-city-en
+      author: vanishboo
+      changes:
+        - addColumn:
+            tableName: airport
+            columns:
+              - column:
+                  name: city_en
+                  type: varchar(100)
+                  constraints:
+                    nullable: false

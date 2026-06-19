@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 02-booking-pending-expires-index
+      author: vanishboo
+      changes:
+        - dropIndex:
+            tableName: booking
+            indexName: idx_booking_status_expires
+        - sql:
+            sql: |
+              CREATE INDEX idx_booking_pending_expires
+              ON booking (expires_at)
+              WHERE status = 'PENDING';
+            rollback: DROP INDEX IF EXISTS idx_booking_pending_expires;

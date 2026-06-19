@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include:
+      file: DDL/20260513-LIVE-AIRLINE-1-create-inbox-events.yml
+      relativeToChangelogFile: true

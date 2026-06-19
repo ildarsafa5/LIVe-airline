@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: 01-aircraft
+      author: vanishboo
+      changes:
+        - createTable:
+            tableName: aircraft
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: model
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: total_seats
+                  type: int
+                  constraints:
+                    nullable: false
+                    checkConstraint: total_seats > 0

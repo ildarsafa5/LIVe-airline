@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Напоминание о вылете</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #F4F6FA; padding: 40px 20px; }
+        .mail-container { max-width: 580px; margin: 0 auto; background: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 24px rgba(0,0,0,0.04); }
+        .mail-header { padding: 28px 32px 20px 32px; border-bottom: 1px solid #EAEDF2; }
+        .header-row { display: flex; justify-content: space-between; align-items: center; }
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-placeholder { width: 40px; height: 40px; background: #1B4F2E; border-radius: 8px; }
+        .logo-text { font-size: 18px; font-weight: 500; color: #1A2C3E; }
+        .badge-reminder { font-size: 12px; font-weight: 500; color: #1B4F2E; background: #E8F3E8; padding: 4px 14px; border-radius: 40px; }
+        .mail-content { padding: 28px 32px 32px 32px; }
+        .title { font-size: 26px; font-weight: 500; color: #1A2C3E; margin-bottom: 8px; }
+        .subtitle { font-size: 14px; color: #5F6C80; margin-bottom: 28px; border-left: 3px solid #1B4F2E; padding-left: 14px; }
+        .flight-card { background: #F8F9FC; border-radius: 20px; padding: 24px; margin-bottom: 28px; border: 1px solid #EAEDF2; }
+        .flight-number { font-size: 20px; font-weight: 600; color: #1A2C3E; margin-bottom: 20px; }
+        .route-row { display: flex; align-items: center; justify-content: space-between; }
+        .airport-block { text-align: center; }
+        .airport-city { font-size: 14px; font-weight: 600; color: #1B4F2E; }
+        .airport-time { font-size: 20px; font-weight: 600; color: #1A2C3E; margin-top: 4px; }
+        .passenger-list { margin-top: 20px; border-top: 1px solid #EAEDF2; padding-top: 16px; }
+        .passenger-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #F0F2F5; }
+        .passenger-name { font-size: 13px; color: #1A2C3E; }
+        .seat-badge { font-size: 12px; font-weight: 500; color: #1B4F2E; background: #E8F3E8; padding: 2px 8px; border-radius: 20px; }
+        .checklist { margin-top: 20px; background: #F8F9FC; border-radius: 16px; padding: 20px; }
+        .checklist-title { font-size: 14px; font-weight: 600; color: #1A2C3E; margin-bottom: 12px; }
+        .checklist-item { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12px; color: #5F6C80; }
+        .checklist-dot { width: 6px; height: 6px; background: #1B4F2E; border-radius: 50%; }
+        .action-button { display: inline-block; background: #1B4F2E; color: white; text-decoration: none; padding: 12px 28px; border-radius: 40px; font-weight: 500; font-size: 14px; margin-top: 8px; }
+        .footer { background: #F8F9FC; padding: 20px 32px; border-top: 1px solid #EAEDF2; font-size: 11px; color: #8A99B0; text-align: center; }
+        .green-link { color: #1B4F2E; text-decoration: none; font-weight: 500; }
+    </style>
+</head>
+<body>
+<div class="mail-container">
+    <div class="mail-header">
+        <div class="header-row">
+            <div class="logo-area">
+                <div class="logo-text">LIVe Airline</div>
+            </div>
+            <div class="badge-reminder">напоминание</div>
+        </div>
+    </div>
+
+    <div class="mail-content">
+        <div class="title">Скоро вылет!</div>
+        <div class="subtitle">Уважаемый пассажир, напоминаем о вашем рейсе <span th:text="${flightNumber}">LV 4307</span>.</div>
+
+        <div class="flight-card">
+            <div class="flight-number" th:text="${flightNumber}">LV 4307</div>
+            <div class="route-row">
+                <div class="airport-block">
+                    <div class="airport-city" th:text="${departureCity}">Москва</div>
+                    <div class="airport-time" th:text="${departureTime}">10:25</div>
+                </div>
+                <div class="airport-block">
+                    <svg width="32" height="16" viewBox="0 0 32 16" fill="none">
+                        <path d="M2 8H30M22 1L30 8L22 15" stroke="#A1ABBC" stroke-width="1.4"/>
+                    </svg>
+                </div>
+                <div class="airport-block">
+                    <div class="airport-city" th:text="${arrivalCity}">Сочи</div>
+                    <div class="airport-time" th:text="${arrivalTime}">12:40</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="passenger-list">
+            <div th:each="p : ${passengers}" class="passenger-row">
+                <span class="passenger-name" th:text="${p.lastName + ' ' + p.firstName + (p.middleName != null ? ' ' + p.middleName : '')}"></span>
+                <span class="seat-badge" th:text="${p.seatNumber}">12A</span>
+            </div>
+        </div>
+
+        <div class="checklist">
+            <div class="checklist-title">Что важно помнить</div>
+            <div class="checklist-item"><div class="checklist-dot"></div><span>Прибыть в аэропорт минимум за 2 часа</span></div>
+            <div class="checklist-item"><div class="checklist-dot"></div><span>Паспорт и посадочный талон</span></div>
+            <div class="checklist-item"><div class="checklist-dot"></div><span>Регистрация закрывается за 40 минут</span></div>
+            <div class="checklist-item"><div class="checklist-dot"></div><span>Выход на посадку — за 20 минут</span></div>
+        </div>
+
+        <div style="text-align: center;">
+            <a th:href="${bookingUrl}" class="action-button">Управление бронированием</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <span th:text="'Бронирование ' + ${bookingIdShort}"></span> · <a href="#" class="green-link">live-airline.ru</a> · поддержка 24/7
+    </div>
+</div>
+</body>
+</html>

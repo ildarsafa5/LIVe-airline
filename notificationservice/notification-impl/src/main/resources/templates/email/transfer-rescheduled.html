@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Изменение времени трансфера</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #F4F6FA;
+            padding: 40px 20px;
+        }
+        .mail-container {
+            max-width: 580px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.04);
+        }
+        .mail-header {
+            padding: 28px 32px 20px 32px;
+            border-bottom: 1px solid #EAEDF2;
+        }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-text {
+            font-size: 18px;
+            font-weight: 500;
+            color: #1A2C3E;
+            letter-spacing: -0.2px;
+        }
+        .badge-rescheduled {
+            font-size: 12px;
+            font-weight: 500;
+            color: #1B4F2E;
+            background: #E8F3E8;
+            padding: 4px 14px;
+            border-radius: 40px;
+        }
+        .mail-content {
+            padding: 28px 32px 32px 32px;
+        }
+        .title {
+            font-size: 26px;
+            font-weight: 500;
+            color: #1A2C3E;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: #5F6C80;
+            margin-bottom: 28px;
+            border-left: 3px solid #1B4F2E;
+            padding-left: 14px;
+        }
+        .info-card {
+            background: #F8F9FC;
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 28px;
+            border: 1px solid #EAEDF2;
+        }
+        .time-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #EAEDF2;
+        }
+        .time-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .time-label {
+            font-size: 12px;
+            color: #8A99B0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .old-time {
+            font-size: 16px;
+            font-weight: 500;
+            color: #A03D3D;
+            text-decoration: line-through;
+        }
+        .new-time {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1B4F2E;
+        }
+        .location-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #EAEDF2;
+        }
+        .location-label {
+            font-size: 12px;
+            color: #8A99B0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .location-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1A2C3E;
+            text-align: right;
+        }
+        .driver-section {
+            background: #F8F9FC;
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 28px;
+            border: 1px solid #EAEDF2;
+        }
+        .driver-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1A2C3E;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #EAEDF2;
+        }
+        .driver-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .driver-detail:last-child {
+            margin-bottom: 0;
+        }
+        .driver-label {
+            font-size: 12px;
+            color: #8A99B0;
+        }
+        .driver-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1A2C3E;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .action-button {
+            display: inline-block;
+            background: #1B4F2E;
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: background 0.2s ease;
+        }
+        .action-button.secondary {
+            background: #1A2C3E;
+        }
+        .footer {
+            background: #F8F9FC;
+            padding: 20px 32px;
+            border-top: 1px solid #EAEDF2;
+            font-size: 11px;
+            color: #8A99B0;
+            text-align: center;
+        }
+        .green-link {
+            color: #1B4F2E;
+            text-decoration: none;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<div class="mail-container">
+    <div class="mail-header">
+        <div class="header-row">
+            <div class="logo-area">
+                <div class="logo-text">LIVe Airline</div>
+            </div>
+            <div class="badge-rescheduled">время изменено</div>
+        </div>
+    </div>
+
+    <div class="mail-content">
+        <div class="title">Изменение времени трансфера</div>
+        <div class="subtitle">Уважаемый пассажир, время подачи трансфера изменено.</div>
+
+        <div class="info-card">
+            <div class="time-row">
+                <span class="time-label">Старое время</span>
+                <span class="old-time" th:text="${oldScheduledAt}">25.05.2026 14:30</span>
+            </div>
+            <div class="time-row">
+                <span class="time-label">Новое время</span>
+                <span class="new-time" th:text="${newScheduledAt}">25.05.2026 16:00</span>
+            </div>
+            <div class="location-row">
+                <span class="location-label">Место подачи</span>
+                <span class="location-value" th:text="${city} + ' (' + ${airportCode} + ')'">Москва (SVO)</span>
+            </div>
+        </div>
+
+        <div class="driver-section">
+            <div class="driver-title">Информация о водителе</div>
+            <div class="driver-detail">
+                <span class="driver-label">Водитель</span>
+                <span class="driver-value" th:text="${cabbieFullName}">Иван Иванов</span>
+            </div>
+            <div class="driver-detail">
+                <span class="driver-label">Телефон</span>
+                <span class="driver-value" th:text="${cabbiePhone}">+7 900 123-45-67</span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a th:href="${transferUrl}" class="action-button">Детали трансфера</a>
+            <a th:href="${bookingUrl}" class="action-button secondary">Бронирование</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <span th:text="'Трансфер ' + ${transferId}"></span> ·
+        <span th:text="'Бронирование ' + ${bookingIdShort}"></span> ·
+        <a href="https://live-airline.ru" class="green-link">live-airline.ru</a> ·
+        поддержка 24/7
+    </div>
+</div>
+</body>
+</html>
