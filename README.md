@@ -1,30 +1,30 @@
 # LIVe-airline ✈️
 
-Платформа бронирования авиабилетов, реализованная на **микросервисной архитектуре**. Поддерживает поиск рейсов, бронирование мест, онлайн-оплату, генерацию посадочных талонов и отображение погоды в аэропортах.
+Платформа бронирования авиабилетов и трансфера, реализованная на **микросервисной архитектуре**. Поддерживает поиск рейсов, бронирование мест, онлайн-оплату, генерацию посадочных талонов, заказ трансфера до/из аэропорта и отображение погоды в аэропортах.
 
 ---
 
 ## Архитектура системы
 
 ```
-                        ┌──────────────────────────────────────┐
-                        │           API Gateway :8080           │
-                        │  Spring Cloud Gateway + Rate Limiter  │
-                        └──┬───────┬────────┬────────┬──────┬──┘
-                           │       │        │        │      │
-               ┌───────────┘   ┌───┘    ┌───┘    ┌──┘   ┌──┘
-               ▼               ▼        ▼        ▼      ▼
-          AuthService     UserService  FlightService  PaymentService  WeatherService
-            :8081           :8082       :8083          :8085           :8086
-               │               │          │              │               │
-               └───────────────┴──────────┴──────────────┴───────────────┘
+                        ┌──────────────────────────────────────────┐
+                        │           API Gateway :8080               │
+                        │  Spring Cloud Gateway + Rate Limiter      │
+                        └──┬───────┬────────┬────────┬──────┬──┬───┘
+                           │       │        │        │      │  │
+               ┌───────────┘   ┌───┘    ┌───┘    ┌──┘   ┌──┘  └───────────────┐
+               ▼               ▼        ▼        ▼      ▼                      ▼
+          AuthService     UserService  FlightService  PaymentService  WeatherService  TransferService
+            :8081           :8082       :8083          :8085           :8086           :8087
+               │               │          │              │               │               │
+               └───────────────┴──────────┴──────────────┴───────────────┴───────────────┘
                                         │
                               ┌─────────┴──────────┐
                               │    Apache Kafka     │
                               │      :9092          │
                               └─────────┬──────────┘
                                         │
-                              NotificationService
+                              NotificationService :8084
 ```
 
 ---
@@ -37,9 +37,10 @@
 | **authservice** | 8081 | Аутентификация, JWT (RSA), регистрация аккаунтов |
 | **userservice** | 8082 | Профили клиентов, паспорта, загранпаспорта |
 | **flightservice** | 8083 | Рейсы, бронирования, билеты, воздушные суда, аэропорты |
+| **notificationservice** | 8084 | Email-уведомления (Kafka consumer) |
 | **paymentservice** | 8085 | Обработка платежей через YooKassa |
 | **weatherservice** | 8086 | Погода в аэропортах (Visual Crossing API) |
-| **notificationservice** | — | Email-уведомления (Kafka consumer) |
+| **transferservice** | 8087 | Заказ трансфера до/из аэропорта, управление водителями |
 | **logger** | — | Spring Boot Starter с AOP-логированием (общая библиотека) |
 
 ### Структура каждого сервиса
@@ -59,20 +60,22 @@
 
 | Категория | Технология |
 |---|---|
-| Язык / Фреймворк | Java 17, Spring Boot 3.5 |
+| Язык / Фреймворк | Java 17, Spring Boot 3.5.9 |
 | API Gateway | Spring Cloud Gateway (WebFlux) |
-| База данных | PostgreSQL (отдельная БД на каждый сервис) |
+| База данных | PostgreSQL 15 (отдельная БД на каждый сервис) |
 | Миграции | Liquibase |
-| Кэширование | Redis (Spring Cache, Lettuce) |
+| Кэширование | Redis 7.2 (Spring Cache, Lettuce) |
 | Очереди сообщений | Apache Kafka 3.9 (KRaft, без Zookeeper) |
 | Аутентификация | JWT с RSA-ключами (асимметричное шифрование) |
 | Хранилище файлов | MinIO (посадочные талоны в PDF) |
 | Платёжная система | YooKassa API |
 | Погодный сервис | Visual Crossing Weather API |
+| Email-рассылка | Spring Mail (SMTP/SMTPS, Yandex) |
 | Маппинг DTO | MapStruct |
 | Документация | SpringDoc OpenAPI / Swagger UI (агрегировано на Gateway) |
 | Логирование | Кастомный Spring Boot Starter (AOP, `@NoLogging`) |
-| Общие зависимости | `live-airline-common-library` (v1.3.3) |
+| Общие зависимости | `live-airline-common-library` (v1.4.6) |
+| Контейнеризация | Docker / Docker Compose |
 
 ---
 
@@ -80,10 +83,8 @@
 
 - **Java 17+**
 - **Maven 3.8+**
-- **PostgreSQL 14+** — по одной базе данных для каждого сервиса
-- **Redis 7+**
-- **Apache Kafka 3.9+** (KRaft)
-- **MinIO** — для хранения PDF посадочных талонов
+- **Docker** и **Docker Compose** — для запуска всей инфраструктуры и сервисов одной командой
+- **RSA-ключи** для JWT (генерация описана ниже)
 - **YooKassa** — аккаунт для обработки платежей
 - **Visual Crossing** — API-ключ для получения погоды
 
@@ -98,105 +99,126 @@ git clone https://gitlab.com/...
 cd LIVe-airline
 ```
 
-### 2. Запуск инфраструктуры (Kafka)
+### 2. Генерация RSA-ключей для JWT
 
-В репозитории есть `docker-compose.yml` с Kafka в KRaft-режиме и Kafka UI:
-
-```bash
-docker-compose up -d
-```
-
-| Сервис | URL |
-|---|---|
-| Kafka broker | `localhost:9092` |
-| Kafka UI | `http://localhost:8080` |
-
-> Остальную инфраструктуру (PostgreSQL, Redis, MinIO) нужно запустить отдельно.
-
-### 3. Создание баз данных PostgreSQL
-
-```sql
-CREATE DATABASE auth_db;
-CREATE DATABASE user_db;
-CREATE DATABASE flight_db;
-CREATE DATABASE payment_db;
-CREATE DATABASE notification_db;
-```
-
-### 4. Генерация RSA-ключей для JWT
+Ключи должны лежать в корне проекта (`private.pem` и `public.pem`) — docker-compose монтирует их в контейнер auth-service как read-only volume.
 
 ```bash
 # Генерация приватного ключа
-openssl genpkey -algorithm RSA -out private_key.pem -pkeyopt rsa_keygen_bits:2048
+openssl genpkey -algorithm RSA -out private.pem -pkeyopt rsa_keygen_bits:2048
 
 # Извлечение публичного ключа
-openssl rsa -pubout -in private_key.pem -out public_key.pem
+openssl rsa -pubout -in private.pem -out public.pem
 ```
 
-### 5. Настройка переменных окружения
+### 3. Настройка переменных окружения
 
-#### Auth Service (`:8081`)
-```env
-DB_USERNAME=your_db_user
-DB_PASSWORD=your_db_password
-DB_AUTH_URL=jdbc:postgresql://localhost:5432/auth_db
-REDIS_URL=redis://localhost:6379
-KAFKA_ADDRESS=localhost:9092
-JWT_PRIVATE_KEY=<содержимое private_key.pem>
-JWT_PUBLIC_KEY=<содержимое public_key.pem>
-```
+Создайте файл `.env` в корне проекта на основе следующего шаблона. Все сервисы читают его через `env_file` в docker-compose.
 
-#### User Service (`:8082`)
 ```env
-DB_USERNAME=your_db_user
+# === PostgreSQL ===
+DB_USERNAME=postgres
 DB_PASSWORD=your_db_password
-DB_USER_URL=jdbc:postgresql://localhost:5432/user_db
-KAFKA_ADDRESS=localhost:9092
-JWKS_URL=http://localhost:8081/.well-known/jwks.json
-```
 
-#### Flight Service (`:8083`)
-```env
-DB_USERNAME=your_db_user
-DB_PASSWORD=your_db_password
-DB_FLIGHT_URL=jdbc:postgresql://localhost:5432/flight_db
-REDIS_URL=redis://localhost:6379
-KAFKA_ADDRESS=localhost:9092
-JWKS_URL=http://localhost:8081/.well-known/jwks.json
-MINIO_URL=http://localhost:9000
-MINIO_ACCESS_KEY=your_minio_access_key
-MINIO_SECRET_KEY=your_minio_secret_key
+AUTH_DB_NAME=airline_accounts
+USER_DB_NAME=airline_clients
+FLIGHT_DB_NAME=airline_flights
+PAYMENT_DB_NAME=airline_payments
+TRANSFER_DB_NAME=airline_transfers
+NOTIFICATION_DB_NAME=airline_notifications
+
+DB_AUTH_URL=jdbc:postgresql://auth-db:5432/airline_accounts
+DB_USER_URL=jdbc:postgresql://user-db:5432/airline_clients
+DB_FLIGHT_URL=jdbc:postgresql://flight-db:5432/airline_flights
+DB_PAYMENT_URL=jdbc:postgresql://payment-db:5432/airline_payments
+DB_TRANSFER_URL=jdbc:postgresql://transfer-db:5432/airline_transfers
+DB_NOTIFICATION_URL=jdbc:postgresql://notification-db:5432/airline_notifications
+
+# === Redis ===
+REDIS_URL=redis://redis-cache:6379
+
+# === Kafka ===
+KAFKA_ADDRESS=kafka:9092
+
+# === JWT (пути к смонтированным PEM-файлам) ===
+JWT_PRIVATE_KEY=private.pem
+JWT_PUBLIC_KEY=public.pem
+JWKS_URL=http://auth-service:8081/.well-known/jwks.json
+
+# === MinIO ===
+MINIO_ROOT_USER=admin
+MINIO_ROOT_PASSWORD=your_minio_password
+MINIO_URL=http://minio:9000
+MINIO_ACCESS_KEY=admin
+MINIO_SECRET_KEY=your_minio_password
 MINIO_BUCKET=boarding-passes
-USER_SERVICE_URL=http://localhost:8082
-```
 
-#### Payment Service (`:8085`)
-```env
-KAFKA_ADDRESS=localhost:9092
-JWKS_URL=http://localhost:8081/.well-known/jwks.json
-YOOKASSA_SHOP_ID=your_shop_id
-YOOKASSA_SECRET_KEY=your_yookassa_secret_key
-```
+# === Внутренние URL сервисов ===
+AUTH_SERVICE_URL=http://auth-service:8081
+USER_SERVICE_URL=http://user-service:8082
+FLIGHT_SERVICE_URL=http://flight-service:8083
+PAYMENT_SERVICE_URL=http://payment-service:8085
+WEATHER_SERVICE_URL=http://weather-service:8086
+TRANSFER_SERVICE_URL=http://transfer-service:8087
 
-#### Weather Service (`:8086`)
-```env
-KAFKA_ADDRESS=localhost:9092
-JWKS_URL=http://localhost:8081/.well-known/jwks.json
+# === YooKassa ===
+YOUKASSA_URL=https://api.yookassa.ru/v3
+YOUKASSA_SHOP_ID=your_shop_id
+YOUKASSA_SECRET_KEY=your_yookassa_secret_key
+
+# === Email (SMTP) ===
+MAIL_HOST=smtp.yandex.ru
+MAIL_PORT=465
+MAIL_USERNAME=your_email@yandex.ru
+MAIL_PASSWORD=your_app_password
+
+# === Visual Crossing ===
 VISUAL_CROSSING_API_KEY=your_api_key
 VISUAL_CROSSING_URL=https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline
+
+# === Ссылки в письмах ===
+BOOKING_URL=http://your-domain.com/api/bookings
+TRANSFER_URL=http://your-domain.com/api/transfers
 ```
 
-#### API Gateway (`:8080`)
-```env
-REDIS_URL=redis://localhost:6379
-AUTH_SERVICE_URL=http://localhost:8081
-USER_SERVICE_URL=http://localhost:8082
-FLIGHT_SERVICE_URL=http://localhost:8083
-PAYMENT_SERVICE_URL=http://localhost:8085
-WEATHER_SERVICE_URL=http://localhost:8086
+### 4. Запуск всего стека
+
+Docker Compose поднимает всю инфраструктуру (Kafka, Redis, MinIO, PostgreSQL для каждого сервиса) и все приложения одной командой. Порядок старта и health-check'и настроены автоматически через `depends_on`.
+
+```bash
+# Собрать все образы и запустить стек
+docker-compose up --build -d
 ```
 
-### 6. Сборка и запуск сервисов
+После успешного старта gateway будет доступен на `http://localhost:8080`.
+
+#### Доступные внешние порты
+
+| Сервис | URL |
+|---|---|
+| API Gateway | `http://localhost:8080` |
+| Kafka broker | `localhost:9092` |
+| MinIO S3 API | `http://localhost:9000` |
+| MinIO Console | `http://localhost:9001` |
+
+> Redis и PostgreSQL работают во внутренней сети Docker и снаружи не экспонированы.
+
+### 5. Запуск без Docker (ручной режим)
+
+Если нужно запустить сервисы вне Docker, поднимите инфраструктуру отдельно, создайте базы данных и запустите JAR-файлы в нужном порядке.
+
+#### Создание баз данных PostgreSQL
+
+```sql
+CREATE DATABASE airline_accounts;
+CREATE DATABASE airline_clients;
+CREATE DATABASE airline_flights;
+CREATE DATABASE airline_payments;
+CREATE DATABASE airline_transfers;
+CREATE DATABASE airline_notifications;
+```
+
+#### Сборка и запуск
 
 ```bash
 mvn clean package -DskipTests
@@ -207,6 +229,7 @@ java -jar userservice/user-impl/target/user-impl-*.jar
 java -jar flightservice/flight-impl/target/flight-impl-*.jar
 java -jar paymentservice/payment-impl/target/payment-impl-*.jar
 java -jar weatherservice/weather-impl/target/weather-impl-*.jar
+java -jar transferservice/transfer-impl/target/transfer-impl-*.jar
 java -jar notificationservice/notification-impl/target/notification-impl-*.jar
 java -jar gateway/target/gateway-*.jar
 ```
@@ -224,6 +247,7 @@ java -jar gateway/target/gateway-*.jar
 | `/api/flights/**`, `/api/bookings/**`, `/api/tickets/**`, `/api/airports/**`, `/api/aircrafts/**`, `/api/users/**` | Flight Service | 8083 |
 | `/api/payments/**` | Payment Service | 8085 |
 | `/api/weather/**` | Weather Service | 8086 |
+| `/api/transfers/**`, `/api/cabbie/**` | Transfer Service | 8087 |
 
 **Rate Limiting** (через Redis): 10 запросов/сек, burst до 20 — применяется ко всем маршрутам, ключ — IP-адрес.
 
@@ -246,6 +270,7 @@ java -jar gateway/target/gateway-*.jar
 | Flight Service | `http://localhost:8080/flight/v3/api-docs` |
 | Payment Service | `http://localhost:8080/payment/v3/api-docs` |
 | Weather Service | `http://localhost:8080/weather/v3/api-docs` |
+| Transfer Service | `http://localhost:8080/transfer/v3/api-docs` |
 
 ---
 
@@ -253,7 +278,7 @@ java -jar gateway/target/gateway-*.jar
 
 ### JWT с RSA-ключами
 
-Auth Service генерирует токены с **асимметричным шифрованием (RSA)**. Публичный ключ публикуется через JWKS-эндпоинт, все остальные сервисы верифицируют токены без обращения к Auth Service.
+Auth Service генерирует токены с **асимметричным шифрованием (RSA)**. Публичный ключ публикуется через JWKS-эндпоинт, все остальные сервисы верифицируют токены независимо, без обращения к Auth Service.
 
 | Параметр | Значение |
 |---|---|
@@ -266,8 +291,8 @@ Auth Service генерирует токены с **асимметричным �
 
 | Роль | Описание |
 |---|---|
-| `CLIENT` | Обычный пользователь: поиск рейсов, бронирование |
-| (расширяемо) | Структура поддерживает добавление ролей (например, `ADMIN`) |
+| `CLIENT` | Обычный пользователь: поиск рейсов, бронирование, заказ трансфера |
+| `CABBIE` | Водитель трансфера: управление профилем, машиной и рабочим расписанием |
 
 ---
 
@@ -323,6 +348,19 @@ Auth Service генерирует токены с **асимметричным �
 |---|---|---|
 | `GET` | `/api/weather/{city}` | Прогноз погоды по городу |
 
+### Transfer Service
+
+| Метод | URL | Описание |
+|---|---|---|
+| `POST` | `/api/transfers` | Заказать трансфер для бронирования (водитель назначается автоматически) |
+| `GET` | `/api/transfers` | Мои трансферы |
+| `PATCH` | `/api/transfers/{id}/cancel` | Отмена трансфера |
+| `GET` | `/api/cabbie` | Профиль текущего водителя |
+| `PUT` | `/api/cabbie` | Обновление профиля водителя |
+| `POST` | `/api/cabbie/car` | Привязка автомобиля к водителю |
+| `DELETE` | `/api/cabbie/car` | Удаление автомобиля |
+| `POST` | `/api/cabbie/working-hours` | Добавление рабочих часов на день |
+
 ---
 
 ## Kafka — топики и потоки событий
@@ -333,16 +371,24 @@ Auth Service генерирует токены с **асимметричным �
 | `booking-created` | Flight Service | Notification, Payment | Бронирование создано |
 | `booking-confirmed` | Flight Service | Notification | Бронирование подтверждено после оплаты |
 | `booking-cancelled` | Flight Service | Notification, Payment | Бронирование отменено |
-| `payment-succeeded` | Payment Service | Flight Service | Оплата прошла — подтвердить бронирование |
-| `payment-refund` | Flight Service | Payment Service | Возврат средств при отмене |
-| `flight-cancelled` | Flight Service | Notification | Рейс отменён |
-| `flight-rescheduled` | Flight Service | Notification | Рейс перенесён |
+| `payment-succeeded` | Payment Service | Flight Service, Transfer Service | Оплата прошла — подтвердить бронирование / трансфер |
+| `payment-refund` | Flight/Transfer Service | Payment Service | Возврат средств при отмене |
+| `flight-cancelled` | Flight Service | Notification, Transfer Service | Рейс отменён |
+| `flight-rescheduled` | Flight Service | Notification, Transfer Service | Рейс перенесён |
 | `flight-reminder` | Flight Service | Notification | Напоминание о рейсе (за 24ч, cron `0 0 6 * * *`) |
 | `boarding-pass-generation` | Flight Service | Flight Service | Генерация PDF посадочного талона |
+| `cabbie-registered` | Auth Service | Transfer Service | Новый аккаунт с ролью CABBIE — создать профиль водителя |
+| `transfer-confirmed` | Transfer Service | Notification | Трансфер подтверждён |
+| `transfer-cancelled` | Transfer Service | Notification | Трансфер отменён |
+| `transfer-rescheduled` | Transfer Service | Notification | Трансфер перенесён (из-за изменения рейса) |
 
 ### Паттерн Transactional Outbox
 
-Auth Service и Flight Service используют Outbox Pattern: события сохраняются в таблицу `outbox_events` в рамках той же транзакции, что и основное действие. Отдельный `@Scheduled`-джоб вычитывает и публикует их в Kafka с задержкой 3 секунды.
+Auth Service, Flight Service, Payment Service и Transfer Service используют Outbox Pattern: события сохраняются в таблицу `outbox_events` в рамках той же транзакции, что и основное действие. Отдельный `@Scheduled`-джоб вычитывает и публикует их в Kafka.
+
+### Паттерн Inbox (Idempotent Consumer)
+
+Notification Service использует Inbox Pattern: входящие сообщения сохраняются в таблицу `inbox_events` перед обработкой, что гарантирует идемпотентность при повторной доставке.
 
 ---
 
@@ -355,8 +401,20 @@ PENDING ──(оплата)──► CONFIRMED ──(регистрация)�
 ```
 
 - **TTL бронирования:** 15 минут в статусе `PENDING`
-- **Проверка истечения:** каждую минуту
+- **Проверка истечения:** каждую минуту (`BookingExpirationScheduler`)
 - Посадочный талон генерируется как PDF (FreeType шрифт DejaVuSans), сохраняется в MinIO
+
+## Трансфер — жизненный цикл
+
+```
+PENDING ──(оплата)──► CONFIRMED ──► COMPLETED
+   │
+   └──(отмена)──► CANCELLED
+```
+
+- Водитель назначается автоматически при создании трансфера по доступности и городу
+- Направление: `TO_AIRPORT` (клиент едет в аэропорт) или `FROM_AIRPORT` (из аэропорта)
+- При отмене подтверждённого трансфера автоматически инициируется возврат средств
 
 ---
 
@@ -423,6 +481,38 @@ outbox_events
 ```
 payment
 └── id, booking_id, amount, status, yookassa_payment_id, created_at
+
+outbox_events
+└── id, event_type, payload, created_at
+```
+
+### Transfer Service
+
+```
+cabbie
+└── id (UUID, == account_id), first_name, last_name, middle_name,
+    phone, city, price, status (ACTIVE/INACTIVE)
+
+car
+└── id, cabbie_id, brand, model, color, plate_number, car_class (ECONOMY/COMFORT/BUSINESS)
+
+working_hours
+└── id, cabbie_id, day_of_week, start_time, end_time
+
+transfer_order
+└── id, client_account_id, user_email, booking_id, cabbie_id, car_id,
+    direction (TO_AIRPORT/FROM_AIRPORT), address, city, airport_code,
+    scheduled_offset, car_class, price, status, created_at
+
+outbox_events
+└── id, event_type, payload, created_at
+```
+
+### Notification Service
+
+```
+inbox_events
+└── id, event_type, payload, created_at, processed_at
 ```
 
 ---
@@ -440,7 +530,7 @@ payment
 Подключается как зависимость во все сервисы. Реализует:
 - **AOP-логирование** всех публичных методов (вход/выход, аргументы, время выполнения)
 - Аннотация **`@NoLogging`** — исключает метод/класс из логирования (используется в auth-чувствительных методах)
-- Поддержка записи логов в файл (настраивается через `logger.file` и `logger.filePath`)
+- Запись логов в файл (настраивается через `logger.file` и `logger.filePath`)
 - Autoconfiguration через `META-INF/spring/...AutoConfiguration.imports`
 
 ---
@@ -454,19 +544,35 @@ payment
 | `DB_AUTH_URL` | auth | JDBC URL базы auth |
 | `DB_USER_URL` | user | JDBC URL базы user |
 | `DB_FLIGHT_URL` | flight | JDBC URL базы flight |
-| `REDIS_URL` | auth, flight, gateway | URL Redis (`redis://host:port`) |
+| `DB_PAYMENT_URL` | payment | JDBC URL базы payment |
+| `DB_TRANSFER_URL` | transfer | JDBC URL базы transfer |
+| `DB_NOTIFICATION_URL` | notification | JDBC URL базы notification |
+| `REDIS_URL` | auth, flight, transfer, gateway | URL Redis (`redis://host:port`) |
 | `KAFKA_ADDRESS` | все | Адрес Kafka (`host:port`) |
-| `JWKS_URL` | user, flight, payment, weather | URL JWKS-эндпоинта auth-сервиса |
-| `JWT_PRIVATE_KEY` | auth | RSA приватный ключ (PEM) |
-| `JWT_PUBLIC_KEY` | auth | RSA публичный ключ (PEM) |
+| `JWKS_URL` | user, flight, payment, weather, transfer | URL JWKS-эндпоинта auth-сервиса |
+| `JWT_PRIVATE_KEY` | auth | Путь к файлу RSA приватного ключа (PEM) |
+| `JWT_PUBLIC_KEY` | auth | Путь к файлу RSA публичного ключа (PEM) |
 | `MINIO_URL` | flight | URL MinIO |
 | `MINIO_ACCESS_KEY` | flight | Access key MinIO |
 | `MINIO_SECRET_KEY` | flight | Secret key MinIO |
 | `MINIO_BUCKET` | flight | Название бакета |
+| `MINIO_ROOT_USER` | minio (docker) | Root пользователь MinIO |
+| `MINIO_ROOT_PASSWORD` | minio (docker) | Root пароль MinIO |
 | `USER_SERVICE_URL` | flight | URL User Service |
+| `FLIGHT_SERVICE_URL` | transfer | URL Flight Service |
 | `VISUAL_CROSSING_API_KEY` | weather | API-ключ Visual Crossing |
 | `VISUAL_CROSSING_URL` | weather | Base URL Visual Crossing |
+| `YOUKASSA_URL` | payment | Base URL YooKassa API |
+| `YOUKASSA_SHOP_ID` | payment | ID магазина YooKassa |
+| `YOUKASSA_SECRET_KEY` | payment | Секретный ключ YooKassa |
+| `MAIL_HOST` | notification | SMTP-хост |
+| `MAIL_PORT` | notification | SMTP-порт |
+| `MAIL_USERNAME` | notification | Email-адрес отправителя |
+| `MAIL_PASSWORD` | notification | Пароль приложения SMTP |
+| `BOOKING_URL` | notification | Внешняя ссылка на бронирование (для писем) |
+| `TRANSFER_URL` | notification | Внешняя ссылка на трансфер (для писем) |
 | `AUTH_SERVICE_URL` | gateway | URL Auth Service |
 | `FLIGHT_SERVICE_URL` | gateway | URL Flight Service |
 | `PAYMENT_SERVICE_URL` | gateway | URL Payment Service |
 | `WEATHER_SERVICE_URL` | gateway | URL Weather Service |
+| `TRANSFER_SERVICE_URL` | gateway | URL Transfer Service |
